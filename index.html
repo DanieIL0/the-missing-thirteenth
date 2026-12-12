@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f8f5ec">
+<meta name="description" content="Three blind-box puzzles about probability, with the Isabelle/HOL proofs a click away.">
+<title>The Missing Thirteenth — Daniel Lipkin</title>
+<style>/* A printed toy catalogue. The artwork lives in figures.js and parcels.js. */
+:root{--paper:#f8f5ec;--ink:#20201f;--red:#c33623;--blue:#1c47ab;--quiet:#625f59;--line:#ccc7bb;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:16px/1.4 Arial,Helvetica,sans-serif;text-rendering:optimizeLegibility}
+button,a,select,input{font:inherit;color:inherit;touch-action:manipulation}
+button,a{cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button{border:0;padding:0;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,pre:focus-visible{outline:2px solid var(--blue);outline-offset:5px}
+main:focus{outline:0}
+button:hover,a:hover{color:var(--red)}
+header,footer,main{width:min(92%,1390px);margin-inline:auto}
+header,footer,nav,#brand,.tools,.switches,.row,.tags{display:flex;align-items:center}
+header,footer,.row{justify-content:space-between}
+header{padding:clamp(14px,2.3vh,29px) 0;border-bottom:1px solid var(--ink);gap:14px}
+#brand{gap:10px;font:700 clamp(21px,1.83vw,28px)/1 var(--serif);letter-spacing:-1.2px}
+#brand svg{width:36px;height:36px}
+nav{gap:clamp(15px,2.9vw,43px);font-size:15px;letter-spacing:-.2px}
+nav a{position:relative;padding:7px 0}
+nav a[aria-current]{color:var(--red)}
+nav a[aria-current]:before{content:'';position:absolute;width:6px;height:6px;border-radius:100%;left:-13px;top:calc(50% - 3px);background:currentColor}
+nav a:last-child:after{content:' ↗'}
+footer{border-top:1px solid var(--line);padding:14px 0 19px;color:var(--quiet);font-size:12px}
+main{flex:1;display:flex;flex-direction:column}
+h1,h2,p{margin:0}
+h1,h2,.digits,.option,.reading strong{font-family:var(--serif);font-weight:400;letter-spacing:-.05em;line-height:1.04}
+h1{font-size:clamp(48px,min(6.2vw,8.9vh),100px);text-wrap:balance}
+h2{font-size:clamp(29px,3.2vw,52px)}
+h1 em{color:var(--red);font-weight:400}
+.heading{text-align:center}
+.heading p{margin-top:clamp(9px,1.5vh,18px);color:#54514b;font-size:clamp(16px,1.42vw,21px);letter-spacing:-.025em}
+.foil,.experiment{margin:auto 0;text-align:center;padding:clamp(24px,4vh,62px) 0}
+.duel{width:min(100%,1050px);display:grid;grid-template-columns:1fr 1fr;position:relative;gap:clamp(64px,9vw,149px);margin:clamp(11px,3.8vh,54px) auto 0}
+.choice,.stat{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+.choice{color:var(--ink)}
+.choice:hover{color:inherit}
+.choice:first-child{--accent:var(--red)}
+.choice:nth-child(2){--accent:var(--blue)}
+.product{display:block;position:relative;width:min(100%,51vh,485px);aspect-ratio:1.42;isolation:isolate}
+.stock,.model{position:absolute;display:block;transition:transform .32s cubic-bezier(.2,.68,.21,1)}
+.stock{width:69%;top:0;left:0;transform-origin:50% 95%}
+.stock svg,.model svg,.slot svg,.cast svg{display:block;width:100%;height:100%}
+.stock:before,.model:before{content:'';position:absolute;z-index:-1;bottom:0;left:2%;width:97%;height:15%;border-radius:100%;background:radial-gradient(ellipse,#3a1c0b80 0%,#593d2150 37%,transparent 72%);filter:blur(4px)}
+.stock:before{left:0;width:112%;height:24%;bottom:-4%;transform:rotate(2deg)}
+.product:before{content:'';position:absolute;z-index:-2;inset:72% -5% -9% -2%;background:radial-gradient(ellipse,#59341635,transparent 65%);filter:blur(9px)}
+.model{z-index:1;right:0;width:45%;bottom:0;filter:drop-shadow(-4px 5px 2px #36170433)}
+.model:before{width:85%;left:7%;height:12%;bottom:-3.5%;filter:blur(1px)}
+.blue .stock{left:auto;right:0}
+.blue .model{right:auto;left:0;width:48%}
+.glow{position:absolute;top:9%;left:3%;width:20%;height:20%;color:#bc7c16;transform:rotate(-9deg)}
+.glow svg{position:absolute;width:31%;left:35%;top:3%}
+.glow svg+svg{width:19%;left:10%;top:35%}
+.choice:hover .stock,.choice:focus-visible .stock{transform:translateY(-2%) rotate(-3deg)}
+.choice:hover .blue .stock,.choice:focus-visible .blue .stock{transform:translateY(-2%) rotate(3deg)}
+.choice:hover .model,.choice:focus-visible .model{transform:translateY(-3%) scale(1.05)}
+.option{font-size:clamp(26px,2.55vw,40px);display:flex;gap:11px;align-items:center;margin-top:clamp(13px,2.1vh,27px)}
+.option b{font:600 .56em Arial,sans-serif;color:var(--paper);width:1.72em;height:1.72em;background:var(--accent);border-radius:50%;display:grid;place-items:center;letter-spacing:0}
+.choice:hover .option{color:var(--accent)}
+.terms{display:block;margin-top:6px;color:#4b4943;font-size:clamp(14px,1.3vw,19px);letter-spacing:-.025em}
+.tie{position:absolute;top:39%;left:50%;transform:translate(-50%,-50%);font:italic 24px/1 var(--serif);color:#57524a;width:65px;height:65px;border-radius:100%;border:1px solid #9c968a}
+.tie:hover{border-color:var(--ink);background:var(--ink);color:white}
+.tools{justify-content:center;flex-wrap:wrap;font-size:15px;gap:clamp(20px,3vw,46px);margin:clamp(27px,5vh,61px) auto 0}
+.tools>span{color:var(--quiet);font:italic 18px var(--serif)}
+.text{padding-bottom:3px;border-bottom:1px solid currentColor;line-height:1.35}
+.text i{font-style:normal;display:inline-block;margin-left:5px}
+#showOdds{color:var(--red)}
+#showOdds:hover{color:var(--ink)}
+.result .heading{margin-top:clamp(14px,2.5vh,34px)}
+.result .product{width:min(80%,29vh,335px)}
+.result .duel{margin-top:clamp(15px,2.8vh,31px);max-width:850px}
+.result .switches{margin:0 auto;width:max-content;max-width:100%}
+.switches{gap:22px;justify-content:center;flex-wrap:wrap}
+.switches button{font-size:16px;color:var(--quiet);padding:5px 0;border-bottom:2px solid transparent;line-height:1.2}
+.switches button[aria-pressed=true],.switches button:hover{color:var(--red);border-color:currentColor}
+.digits{font-variant-numeric:lining-nums;font-size:clamp(40px,5vw,82px);color:var(--red);margin-top:13px}
+.stat:nth-child(2) .digits{color:var(--blue)}
+dialog{color:var(--ink);background:var(--paper);border:0;padding:36px 38px;max-width:min(90vw,580px);max-height:88svh;box-shadow:0 12px 110px #0002}
+dialog::backdrop{background:#25201585}
+#close{position:absolute;right:13px;top:9px;width:40px;height:40px;font-size:30px}
+dialog h2{font-size:36px;margin:0 22px 16px 0}
+dialog p{line-height:1.53;margin:13px 0}
+dialog a{display:inline-block;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+caption{font-weight:bold;text-align:left;margin:14px 0 9px}
+th,td{padding:6px;text-align:left;border-top:1px solid var(--line)}
+td{text-align:right}
+.cast,.boxes{display:grid;grid-template-columns:repeat(6,1fr);gap:12px 4px}
+.cast{text-align:center;margin:23px 0}
+.cast svg{height:65px}
+.bench{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;max-width:1020px;gap:6%;margin:clamp(25px,5vh,58px) auto 0}
+.boxes{background:#e3dccd;padding:15px;gap:8px;margin-bottom:19px;box-shadow:inset 0 2px 3px #3e290c21;border-radius:7px}
+.slot{display:grid;place-items:center;aspect-ratio:.75;background:#f4eddf;box-shadow:inset 1px 3px 6px #4b382729;border-radius:4px;min-width:0}
+.slot span{background:#2048b6;color:var(--paper);display:grid;place-items:center;width:100%;height:100%;font:italic 35px var(--serif);border-radius:4px;box-shadow:inset -4px -4px #0d2c80}
+.slot svg{width:94%;height:auto}
+.counter label,.matrix>span,.reading span{font-size:16px;color:var(--quiet)}
+.counter input{width:100%;display:block;accent-color:var(--red);margin:15px 0 20px}
+#chase{display:inline-flex;gap:9px;align-items:center}
+#chase:before{content:'';display:inline-block;border:1px solid var(--ink);border-radius:2px;width:17px;height:17px;line-height:17px}
+#chase[aria-pressed=true]:before{content:'✓';background:var(--ink);color:white}
+.reading strong{display:block;font-size:clamp(50px,6vw,99px);margin:10px 0 14px}
+.reading h2{color:var(--red);font-style:italic;margin:26px 0 0}
+.auditgrid{margin:16px auto;display:grid;grid-template-columns:repeat(13,1fr);width:min(100%,40vh,430px);gap:3px}
+.auditgrid span{display:grid;place-items:center;aspect-ratio:1;background:#d7dfec;color:#163573;font:13px/1 Consolas,monospace}
+.auditgrid .bad{background:var(--red);color:white}
+#summary{margin:clamp(22px,4vh,55px) auto}
+.solid{display:inline-block;padding:13px 24px;color:var(--paper);background:var(--ink);border-radius:3px}
+.solid:hover{background:var(--red);color:white}
+main>.heading{margin-top:32px}
+main>h2{font-size:31px}
+.tags{justify-content:center;gap:10px 20px;flex-wrap:wrap;margin:26px 0 34px}
+.tags a{font-size:15px;border-bottom:1px solid var(--line)}
+.proof{margin:16px 0 30px;max-width:100%}
+.proof .row{padding:12px 14px;background:#e5e0d4;gap:12px;flex-wrap:wrap}
+select{padding:6px;border:1px solid #989080;background:#fffdf6;max-width:100%;min-width:0}
+pre{margin:0;padding:20px;overflow:auto;font:14px/1.62 'Cascadia Mono',Consolas,monospace;max-height:62vh;background:#fffdf6}
+pre span{display:block;min-width:max-content}
+pre .focus{background:#fbe4a9;font-weight:bold}
+pre .comment{color:#336650}
+@media(max-width:840px){
+  .duel{gap:60px}.tie{width:48px;height:48px;font-size:19px}
+  nav{gap:22px;font-size:14px}
+  .bench{gap:25px;grid-template-columns:1fr 1fr}
+  .boxes{gap:5px;padding:9px}
+  .product{width:96%}
+}
+@media(max-width:690px){
+  header{flex-direction:column;gap:12px;padding:16px 0 8px}
+  #brand{font-size:23px;gap:8px}#brand svg{width:31px;height:31px}
+  nav{width:100%;justify-content:space-between;padding:0 9px}
+  nav a[aria-current]:before{width:4px;height:4px;left:-8px}
+  .heading p{font-size:16px;text-wrap:balance;max-width:380px;margin-inline:auto}
+  h1{font-size:clamp(39px,8.8vw,54px)}
+  .foil,.experiment{padding:27px 0 32px}
+  .duel{gap:9px;margin-top:29px;align-items:start}
+  .product{width:98%;max-width:265px}
+  .option{font-size:clamp(19px,4vw,26px);gap:4px;letter-spacing:-.048em;flex-direction:column;margin-top:13px}
+  .option b{font-size:13px;margin-bottom:4px}
+  .terms{font-size:14px;max-width:150px;text-wrap:balance;line-height:1.35}
+  .tie{top:auto;position:static;transform:none;grid-column:1/3;justify-self:center;width:auto;height:auto;min-height:40px;font-size:19px;padding:6px 19px;margin-top:14px}
+  .tools{margin-top:27px;font-size:14px;gap:13px 19px}
+  .tools>span{flex-basis:100%;order:-1;font-size:16px}
+  .switches{gap:15px}.switches button{font-size:14px}
+  .result .heading{margin-top:27px}
+  .result .duel{margin-top:30px}
+  .result .product{width:90%}
+  .digits{font-size:clamp(31px,8vw,46px);margin-top:19px}
+  .bench{display:flex;flex-direction:column;justify-content:center;gap:26px;margin-top:24px}
+  .counter,.matrix,.reading{width:min(100%,430px)}
+  .reading strong{font-size:49px;margin:5px 0 8px}
+  .reading h2{margin-top:13px}
+  .auditgrid{width:min(32vh,100%);gap:2px}
+  .auditgrid span{font-size:11px}
+  #summary{margin:15px auto}
+  footer{font-size:11px}
+  dialog{padding:25px 20px;font-size:15px}
+  dialog h2{font-size:30px}
+  .cast svg{height:48px}
+  .cast small{font-size:11px}
+  pre{font-size:12px;padding:10px}
+}
+@media(prefers-reduced-motion:reduce){.model,.stock{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<a id="brand" href="#foil" aria-label="The Missing Thirteenth home">
+  <svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><path fill="#cb3926" d="M23 0 46 10 46 36 24 48 2 36 2 10Z"/>
+    <path stroke="#faf6ed" stroke-width="2" d="M2 10 24 21 46 10M24 21V48M13 5 35 16" fill="none"/>
+    <g fill="#fffbed" font-family="Georgia,serif" font-size="21" font-weight="bold"><text transform="translate(7 34) skewY(24)">1</text><text transform="translate(28 40) skewY(-24)">3</text></g>
+  </svg><span>The Missing Thirteenth</span>
+</a>
+<nav aria-label="Chapters">
+  <a href="#foil">The foil bet</a><a href="#last">The last box</a><a href="#audit">The audit</a><a href="#proofs">Proofs</a>
+</nav>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer><span>Daniel Lipkin</span><span>Fictional cases &nbsp; / &nbsp; Isabelle/HOL</span></footer>
+<dialog id="notes" aria-labelledby="notesName"><button id="close" aria-label="Close notes">×</button><div id="noteBody"></div></dialog>
+<script type="application/json" id="sources">{"The_Missing_Thirteenth": "theory The_Missing_Thirteenth\n  imports Foil_Paradox Open_Case Balanced_Cases Pairwise_Trap\nbegin\n\nsection \\\u003copen>The numbers on the demo screen\\\u003cclose>\n\ntext \\\u003copen>Each example specializes a theorem about sets of outcomes.\n  The arithmetic below compares counts on the same finite sample space.\n  No simulation or rounded percentage is needed for the strict inequality.\\\u003cclose>\n\nabbreviation cast12 :: \"nat set\" where \"cast12 \\\u003cequiv> {..\u003c12}\"\n\nlemma dozen_histories: \"card (draws cast12 12) = 8916100448256\"\n  by (simp add: count_draws)\n\nlemma dozen_guaranteed: \"card (albums cast12 single 12) = 479001600\"\nproof -\n  have \"card (albums cast12 single (card cast12)) = fact (card cast12)\"\n    by (rule single_count[where a=0 and b=1]) simp_all\n  then show ?thesis by (simp add: fact_numeral)\nqed\n\nlemma dozen_jackpot: \"card (albums cast12 (jackpot 0) 12) = 5777672071534\"\n  by (simp add: jackpot_count)\n\ntheorem twelve_thousand_fold:\n  \"12000 * card (albums cast12 single 12) \u003c card (albums cast12 (jackpot 0) 12)\"\n  unfolding dozen_guaranteed dozen_jackpot by simp\n\ntext \\\u003copen>One case in twelve has a secret, so one sealed box in 144\n  does. After eleven observed plain pulls only 133 tickets remain.\\\u003cclose>\n\ntheorem last_box:\n  \"card (factory 12 (11*12) 1) = 144\"\n  \"card (remaining 12 11 {..\u003c11}) = 133\"\n  \"card {t \\\u003cin> remaining 12 11 {..\u003c11}. reveal 12 t 11 = 12} = 1\"\nproof -\n  show \"card (factory 12 (11*12) 1) = 144\" by (simp add: factory_size)\n  show \"card (remaining 12 11 {..\u003c11}) = 133\"\n    by (subst posterior_count) auto\n  show \"card {t \\\u003cin> remaining 12 11 {..\u003c11}. reveal 12 t 11 = 12} = 1\"\n    by (subst one_winning_ticket) auto\nqed\n\ntext \\\u003copen>Separate comparison for the independent thirteen-design model.\n  The first numerator has denominator 12 squared, the second 13 squared.\\\u003cclose>\n\ntheorem secret_comparison:\n  \"card (wins (designs 12) fst (factory 12 0 1) 2) = 132\"\n  \"card (wins (designs 12) fst (factory 12 1 1) 2) = 156\"\n  \"(132::nat) * 169 \u003c 156 * 144\"\n  by (simp_all add: secret_law)\n\ntext \\\u003copen>Two factories pass exactly the same three pairwise checks.\n  Among the 169 possible seeds they fail 13 times and zero times.\n  Three genuinely independent cases fail on 13 of 2197 histories.\\\u003cclose>\n\ntheorem audit_blind_spot:\n  \"fair_pair 13 fst (middle 13) \\\u003cand> fair_pair 13 fst (final_gap 13 c)\n    \\\u003cand> fair_pair 13 (middle 13) (final_gap 13 c)\"\n  \"card (seeds 13 13) = 169\"\n  \"card (triple_misses 13 0) = 13\"\n  \"card (triple_misses 13 1) = 0\"\n  \"card (wins (designs 12) id (designs 12) 3) = 2184\"\nproof -\n  show \"fair_pair 13 fst (middle 13) \\\u003cand> fair_pair 13 fst (final_gap 13 c)\n      \\\u003cand> fair_pair 13 (middle 13) (final_gap 13 c)\"\n    by (rule all_pairs_pass[where h=6]) simp\nqed (simp_all add: seed_count triple_loss_law uniform_cases)\n\nsection \\\u003copen>Trust check\\\u003cclose>\n\ntext \\\u003copen>Collect all static facts introduced since Main, including imported\n  project theories. Reject the build if any derivation depends on an\n  oracle, including the one used to admit an unfinished proof. The ML\n  below inspects finished derivations and declares no facts.\\\u003cclose>\n\nML_val \\\u003copen>\n  let\n    val facts = Global_Theory.dest_thms false [\\\u003c^theory>\\\u003copen>Main\\\u003cclose>] \\\u003c^theory>\n    val oracles = Thm_Deps.all_oracles (map (Thm.transfer \\\u003c^theory> o #2) facts)\n  in\n    if null facts then error \"Empty project fact set\"\n    else if null oracles then\n      writeln (\"Checked \" ^ string_of_int (length facts) ^ \" project facts without oracles\")\n    else error \"Unexpected oracle dependency in project\"\n  end\n\\\u003cclose>\n\nend\n", "Foil_Paradox": "theory Foil_Paradox\n  imports Case_Model\nbegin\n\nsection \\\u003copen>Would you pay extra for a guaranteed foil?\\\u003cclose>\n\ntext \\\u003copen>Every case contains every character once. There are two versions\n  of each character, plain and foil. The goal is to own both versions of\n  every character. Each independent case draws a uniform ticket from D.\n\n  Under single, the ticket names the only foil. Under jackpot, one special\n  ticket h turns the whole case into foils. Other tickets give all plains.\n  The same ticket space lets us compare outcomes history by history.\\\u003cclose>\n\ndefinition single :: \"'a \\\u003cRightarrow> 'a \\\u003cRightarrow> bool\" where\n  \"single t d \\\u003clongleftrightarrow> t = d\"\n\ndefinition jackpot :: \"'a \\\u003cRightarrow> 'a \\\u003cRightarrow> 'a \\\u003cRightarrow> bool\" where\n  \"jackpot h t d \\\u003clongleftrightarrow> t = h\"\n\ndefinition complete :: \"'a set \\\u003cRightarrow> ('a \\\u003cRightarrow> 'a \\\u003cRightarrow> bool) \\\u003cRightarrow> 'a list \\\u003cRightarrow> bool\" where\n  \"complete D foil xs \\\u003clongleftrightarrow>\n     (\\\u003cforall>d\\\u003cin>D. (\\\u003cexists>t\\\u003cin>set xs. foil t d) \\\u003cand> (\\\u003cexists>t\\\u003cin>set xs. \\\u003cnot> foil t d))\"\n\ndefinition albums :: \"'a set \\\u003cRightarrow> ('a \\\u003cRightarrow> 'a \\\u003cRightarrow> bool) \\\u003cRightarrow> nat \\\u003cRightarrow> 'a list set\" where\n  \"albums D foil k = {xs \\\u003cin> draws D k. complete D foil xs}\"\n\nlemma single_guarantee:\n  \"t \\\u003cin> D \\\u003cLongrightarrow> {d \\\u003cin> D. single t d} = {t}\"\n  by (auto simp: single_def)\n\nlemma jackpot_contents:\n  \"{d \\\u003cin> D. jackpot h t d} = (if t=h then D else {})\"\n  by (auto simp: jackpot_def)\n\ntheorem same_foil_odds:\n  assumes \"d \\\u003cin> D\" \"h \\\u003cin> D\"\n  shows \"card {t \\\u003cin> D. single t d} = 1\" \"card {t \\\u003cin> D. jackpot h t d} = 1\"\nproof -\n  have \"{t \\\u003cin> D. single t d} = {d}\" using assms by (auto simp: single_def)\n  then show \"card {t \\\u003cin> D. single t d} = 1\" by simp\n  have \"{t \\\u003cin> D. jackpot h t d} = {h}\" using assms by (auto simp: jackpot_def)\n  then show \"card {t \\\u003cin> D. jackpot h t d} = 1\" by simp\nqed\n\ntext \\\u003copen>For a single favourite the two rules tie at every budget. In\n  both cases, missing that foil means drawing from a pool smaller by one.\\\u003cclose>\n\nlemma miss_favourite:\n  assumes \"finite D\" \"d \\\u003cin> D\"\n  shows \"card {xs \\\u003cin> draws D k. \\\u003cforall>t\\\u003cin>set xs. t \\\u003cnoteq> d} = (card D - 1)^k\"\nproof -\n  have eq: \"{xs \\\u003cin> draws D k. \\\u003cforall>t\\\u003cin>set xs. t \\\u003cnoteq> d} = draws (D - {d}) k\"\n    unfolding draws_def by blast\n  show ?thesis by (simp add: eq count_draws assms)\nqed\n\ntheorem favourite_tie:\n  assumes \"finite D\" \"d \\\u003cin> D\" \"h \\\u003cin> D\"\n  shows \"card {xs \\\u003cin> draws D k. \\\u003cforall>t\\\u003cin>set xs. \\\u003cnot> single t d}\n       = card {xs \\\u003cin> draws D k. \\\u003cforall>t\\\u003cin>set xs. \\\u003cnot> jackpot h t d}\"\n  unfolding single_def jackpot_def\n  by (simp only: miss_favourite[OF assms(1,2)] miss_favourite[OF assms(1,3)])\n\ntext \\\u003copen>A different goal reverses the verdict. Count histories with\n  no foil at all. A nonempty history always contains its first ticket's\n  own foil under the guarantee. The jackpot can miss every time.\\\u003cclose>\n\ndefinition no_foil :: \"'a set \\\u003cRightarrow> ('a \\\u003cRightarrow> 'a \\\u003cRightarrow> bool) \\\u003cRightarrow> nat \\\u003cRightarrow> 'a list set\" where\n  \"no_foil D foil k = {xs \\\u003cin> draws D k. \\\u003cforall>t\\\u003cin>set xs. \\\u003cforall>d\\\u003cin>D. \\\u003cnot> foil t d}\"\n\ntheorem first_foil:\n  assumes fin: \"finite D\" and h: \"h \\\u003cin> D\" and k: \"0 \u003c k\"\n  shows \"no_foil D single k = {}\"\n    and \"card (no_foil D (jackpot h) k) = (card D - 1)^k\"\nproof -\n  show \"no_foil D single k = {}\"\n  proof (rule equals0I)\n    fix xs assume xs: \"xs \\\u003cin> no_foil D single k\"\n    have \"xs \\\u003cnoteq> []\" using k xs by (auto simp: no_foil_def draws_def)\n    then obtain t where \"t \\\u003cin> set xs\" by (cases xs) auto\n    with xs show False unfolding no_foil_def single_def draws_def by blast\n  qed\n  have \"no_foil D (jackpot h) k = {xs \\\u003cin> draws D k. \\\u003cforall>t\\\u003cin>set xs. t \\\u003cnoteq> h}\"\n    using h unfolding no_foil_def jackpot_def by blast\n  then show \"card (no_foil D (jackpot h) k) = (card D - 1)^k\"\n    by (simp only: miss_favourite[OF fin h])\nqed\n\nsection \\\u003copen>A coupling proves dominance at every budget\\\u003cclose>\n\ntext \\\u003copen>Pick one character h. A complete single-foil album must have\n  acquired both finishes of h. On those very same tickets, the jackpot\n  buyer has already obtained one all-foil and one all-plain case.\\\u003cclose>\n\ntheorem album_inclusion:\n  assumes \"h \\\u003cin> D\"\n  shows \"albums D single k \\\u003csubseteq> albums D (jackpot h) k\"\n  using assms unfolding albums_def complete_def single_def jackpot_def by blast\n\ntheorem strict_album_advantage:\n  assumes fin: \"finite D\" and h: \"h \\\u003cin> D\" and a: \"a \\\u003cin> D\" and b: \"b \\\u003cin> D\"\n      and diff: \"h \\\u003cnoteq> a\" \"b \\\u003cnoteq> h\" \"b \\\u003cnoteq> a\"\n  shows \"card (albums D single (Suc (Suc k))) \u003c card (albums D (jackpot h) (Suc (Suc k)))\"\nproof -\n  let ?xs = \"h # a # replicate k a\"\n  have valid: \"?xs \\\u003cin> draws D (Suc (Suc k))\"\n    using h a by (auto simp: draws_def set_replicate_conv_if)\n  have win: \"?xs \\\u003cin> albums D (jackpot h) (Suc (Suc k))\"\n    using valid diff(1) unfolding albums_def complete_def jackpot_def\n    by (auto simp: set_replicate_conv_if)\n  have absent: \"b \\\u003cnotin> set ?xs\" using diff by (simp add: set_replicate_conv_if)\n  have lose: \"?xs \\\u003cnotin> albums D single (Suc (Suc k))\"\n    using absent b unfolding albums_def complete_def single_def by blast\n  have sub: \"albums D single (Suc (Suc k)) \\\u003csubset> albums D (jackpot h) (Suc (Suc k))\"\n    using album_inclusion[OF h, of \"Suc (Suc k)\"] win lose by blast\n  have \"finite (albums D (jackpot h) (Suc (Suc k)))\"\n    by (simp add: albums_def finite_draws fin)\n  then show ?thesis using sub by (rule psubset_card_mono)\nqed\n\nsection \\\u003copen>Exact counts for an interview-sized example\\\u003cclose>\n\nlemma single_complete:\n  assumes a: \"a \\\u003cin> D\" and b: \"b \\\u003cin> D\" and ab: \"a \\\u003cnoteq> b\"\n      and valid: \"set xs \\\u003csubseteq> D\"\n  shows \"complete D single xs \\\u003clongleftrightarrow> set xs = D\"\nproof\n  assume \"complete D single xs\"\n  then show \"set xs = D\" using valid unfolding complete_def single_def by blast\nnext\n  assume eq: \"set xs = D\"\n  have plain: \"\\\u003cAnd>d. \\\u003cexists>t\\\u003cin>D. t \\\u003cnoteq> d\" using a b ab by metis\n  show \"complete D single xs\" unfolding complete_def single_def eq using plain by simp\nqed\n\nlemma tight_budget:\n  assumes fin: \"finite D\" and len: \"length xs = card D\" and sub: \"set xs \\\u003csubseteq> D\"\n  shows \"set xs = D \\\u003clongleftrightarrow> distinct xs\"\n  using len card_distinct[of xs] distinct_card[of xs] card_subset_eq[OF fin sub] by auto\n\ntext \\\u003copen>With n tickets to cover n characters, success forces a permutation.\n  The library counts these lists as the product from 1 to n.\\\u003cclose>\n\ntheorem single_count:\n  assumes fin: \"finite D\" and a: \"a \\\u003cin> D\" and b: \"b \\\u003cin> D\" and ab: \"a \\\u003cnoteq> b\"\n  shows \"card (albums D single (card D)) = fact (card D)\"\nproof -\n  have eq: \"albums D single (card D) =\n      {xs. length xs = card D \\\u003cand> distinct xs \\\u003cand> set xs \\\u003csubseteq> D}\"\n    unfolding albums_def draws_def\n    using single_complete[OF a b ab] tight_budget[OF fin] by blast\n  show ?thesis unfolding eq card_lists_distinct_length_eq[OF fin order_refl]\n    by (simp add: fact_prod)\nqed\n\ntext \\\u003copen>Reuse the one-gap model on the two possible finishes. A jackpot\n  ticket omits plain, while any other ticket omits foil.\\\u003cclose>\n\nlemma jackpot_as_cases:\n  assumes \"h \\\u003cin> D\"\n  shows \"albums D (jackpot h) k = wins {True,False} (\\\u003clambda>t. t=h) D k\"\nproof -\n  have both: \"\\\u003cAnd>xs. complete D (jackpot h) xs \\\u003clongleftrightarrow>\n    shelf {True,False} (\\\u003clambda>t. t=h) xs = {True,False}\"\n    using assms unfolding complete_def jackpot_def shelf_def set_eq_iff by auto\n  show ?thesis unfolding albums_def wins_def misses_def both by blast\nqed\n\ntheorem jackpot_count:\n  assumes fin: \"finite D\" and h: \"h \\\u003cin> D\" and k: \"0 \u003c k\"\n  shows \"card (albums D (jackpot h) k) = card D ^ k - (1 + (card D - 1)^k)\"\nproof -\n  have yes: \"fibre D (\\\u003clambda>t. t=h) True = {h}\" using h by (auto simp: fibre_def)\n  have no: \"fibre D (\\\u003clambda>t. t=h) False = D - {h}\" by (auto simp: fibre_def)\n  show ?thesis unfolding jackpot_as_cases[OF h]\n    by (simp add: count_wins fin k yes no h)\nqed\n\nsection \\\u003copen>Is there an even better factory?\\\u003cclose>\n\ntext \\\u003copen>Allow any assignment of finishes to tickets. If even one\n  character is foil on exactly one ticket, a complete collection must\n  see that ticket and a different one. No recipe with those odds can\n  beat clustering, regardless of the correlations within each case.\\\u003cclose>\n\ntheorem jackpot_upper_bound:\n  assumes fin: \"finite D\" and d: \"d \\\u003cin> D\"\n      and rare: \"card {t \\\u003cin> D. foil t d} = 1\" and k: \"0 \u003c k\"\n  shows \"card (albums D foil k) \\\u003cle> card D ^ k - (1 + (card D - 1)^k)\"\nproof -\n  obtain h where eq: \"{t \\\u003cin> D. foil t d} = {h}\"\n    using rare by (auto simp: card_1_singleton_iff)\n  have h: \"h \\\u003cin> D\" using eq by blast\n  have sub: \"albums D foil k \\\u003csubseteq> albums D (jackpot h) k\"\n  proof\n    fix xs assume xs: \"xs \\\u003cin> albums D foil k\"\n    then have valid: \"xs \\\u003cin> draws D k\" and filled: \"complete D foil xs\"\n      by (simp_all add: albums_def)\n    have mem: \"set xs \\\u003csubseteq> D\" using valid by (simp add: draws_def)\n    have same: \"\\\u003cAnd>t. t \\\u003cin> set xs \\\u003cLongrightarrow> foil t d \\\u003clongleftrightarrow> t = h\"\n      using mem eq by blast\n    have both: \"(\\\u003cexists>t\\\u003cin>set xs. foil t d) \\\u003cand> (\\\u003cexists>t\\\u003cin>set xs. \\\u003cnot> foil t d)\"\n      using filled d unfolding complete_def by blast\n    have \"complete D (jackpot h) xs\" using both same\n      unfolding complete_def jackpot_def by blast\n    with valid show \"xs \\\u003cin> albums D (jackpot h) k\" by (simp add: albums_def)\n  qed\n  have finite: \"finite (albums D (jackpot h) k)\"\n    by (simp add: albums_def finite_draws fin)\n  show ?thesis using card_mono[OF finite sub] unfolding jackpot_count[OF fin h k] .\nqed\n\nend\n", "Open_Case": "theory Open_Case\n  imports Ticket_Factory\nbegin\n\nsection \\\u003copen>The box left on the counter\\\u003cclose>\n\ntext \\\u003copen>There are n ordinary figures, one per slot in a fixed underlying\n  order. A secret replaces exactly one of them in one case out of q+1.\n  Its slot is uniform. We need only know which slots have been opened\n  and whether they contained a secret. Any independent shuffle of the\n  sealed boxes preserves these odds.\n\n  The omission ticket doubles as the replacement location. The extra\n  index n means no replacement. The q*n tickets at n are distinct even\n  though they yield the same contents.\\\u003cclose>\n\ndefinition reveal :: \"nat \\\u003cRightarrow> nat \\\u003ctimes> nat \\\u003cRightarrow> nat \\\u003cRightarrow> nat\" where\n  \"reveal n t i = (if fst t = i then n else i)\"\n\ndefinition remaining :: \"nat \\\u003cRightarrow> nat \\\u003cRightarrow> nat set \\\u003cRightarrow> (nat \\\u003ctimes> nat) set\" where\n  \"remaining n q S = {t \\\u003cin> factory n (q*n) 1. \\\u003cforall>i\\\u003cin>S. reveal n t i \\\u003cnoteq> n}\"\n\nlemma actual_contents:\n  assumes \"t \\\u003cin> factory n (q*n) 1\"\n  shows \"image (reveal n t) {..\u003cn} = shelf (designs n) fst [t]\"\nproof -\n  have f: \"fst t = n \\\u003cor> fst t \u003c n\"\n    using assms by (auto simp: factory_def tickets_def designs_def)\n  show ?thesis unfolding one_case designs_def\n  proof (rule set_eqI)\n    fix d\n    show \"d \\\u003cin> image (reveal n t) {..\u003cn} \\\u003clongleftrightarrow> d \\\u003cin> insert n {..\u003cn} - {fst t}\"\n      using f by (auto simp: image_iff reveal_def split: if_splits)\n  qed\nqed\n\nlemma prior_pool: \"card (factory n (q*n) 1) = q*n + n\"\n  by (simp add: factory_size)\n\nlemma replacement_ticket:\n  assumes i: \"i \u003c n\"\n  shows \"(i,0) \\\u003cin> factory n (q*n) 1\"\n  using i by (auto simp: factory_def tickets_def designs_def recipe_def)\n\ntext \\\u003copen>Seeing a plain figure eliminates precisely the single ticket\n  that would have put a secret at its location.\\\u003cclose>\n\nlemma posterior_pool:\n  assumes sub: \"S \\\u003csubseteq> {..\u003cn}\"\n  shows \"remaining n q S = factory n (q*n) 1 - S \\\u003ctimes> {0}\"\n  using sub by (auto simp: remaining_def reveal_def factory_def tickets_def\n      designs_def recipe_def split: if_splits)\n\ntheorem posterior_count:\n  assumes sub: \"S \\\u003csubseteq> {..\u003cn}\"\n  shows \"card (remaining n q S) = q*n + n - card S\"\nproof -\n  have fin: \"finite S\" using sub finite_lessThan by (rule finite_subset)\n  have gone: \"S \\\u003ctimes> {0} \\\u003csubseteq> factory n (q*n) 1\"\n    using sub by (auto simp: factory_def tickets_def designs_def recipe_def)\n  show ?thesis unfolding posterior_pool[OF sub]\n    by (subst card_Diff_subset[OF _ gone]) (simp_all add: fin factory_size card_cartesian_product)\nqed\n\ntheorem one_winning_ticket:\n  assumes sub: \"S \\\u003csubseteq> {..\u003cn}\" and i: \"i \u003c n\" and fresh: \"i \\\u003cnotin> S\"\n  shows \"{t \\\u003cin> remaining n q S. reveal n t i = n} = {(i,0)}\"\nproof -\n  have good: \"(i,0) \\\u003cin> remaining n q S\"\n    unfolding posterior_pool[OF sub] using replacement_ticket[OF i, of q] fresh by simp\n  show ?thesis\n  proof (rule equalityI)\n    show \"{t \\\u003cin> remaining n q S. reveal n t i = n} \\\u003csubseteq> {(i,0)}\"\n      using i by (auto simp: posterior_pool[OF sub] reveal_def factory_def tickets_def recipe_def split: if_splits)\n    show \"{(i,0)} \\\u003csubseteq> {t \\\u003cin> remaining n q S. reveal n t i = n}\"\n      using good by (simp add: reveal_def)\n  qed\nqed\n\ntext \\\u003copen>One winning ticket survives for every unseen position. The\n  denominator falls after a known miss. Unobserved sales do not count\n  as misses. This distinction matters for a half-empty display.\\\u003cclose>\n\ntheorem known_misses_help:\n  assumes \"S \\\u003csubseteq> {..\u003cn}\" \"S \\\u003cnoteq> {}\"\n  shows \"card (remaining n q S) \u003c card (factory n (q*n) 1)\"\nproof -\n  have fin: \"finite S\" using assms(1) finite_lessThan by (rule finite_subset)\n  have pos: \"0 \u003c card S\" using fin assms(2) by (simp add: card_gt_0_iff)\n  have \"card S \\\u003cle> n\" using card_mono[OF finite_lessThan assms(1)] by simp\n  then show ?thesis unfolding posterior_count[OF assms(1)] prior_pool using pos by arith\nqed\n\ntheorem switch_after_secret:\n  assumes \"i \u003c n\" \"j \u003c n\" \"j \\\u003cnoteq> i\" \"reveal n t i = n\"\n  shows \"reveal n t j = j\" \"reveal n t j \\\u003cnoteq> n\"\n  using assms by (auto simp: reveal_def split: if_splits)\n\ntheorem lucky_pull_blocks_plain_set:\n  assumes \"i \u003c n\" \"reveal n t i = n\"\n  shows \"i \\\u003cnotin> image (reveal n t) {..\u003cn}\"\n  using assms by (auto simp: reveal_def split: if_splits)\n\nend\n", "Case_Model": "theory Case_Model\n  imports Main\nbegin\n\nsection \\\u003copen>One empty spot\\\u003cclose>\n\ntext \\\u003copen>A ticket is the factory's random seed for an entire case. Every\n  design except the one printed on the ticket appears exactly once. We\n  track ownership, so positions and duplicates within the shelf do not matter.\n  Sampling with replacement gives equally likely ordered ticket histories.\\\u003cclose>\n\ndefinition draws :: \"'a set \\\u003cRightarrow> nat \\\u003cRightarrow> 'a list set\" where\n  \"draws T k = {xs. set xs \\\u003csubseteq> T \\\u003cand> length xs = k}\"\n\ndefinition shelf :: \"'d set \\\u003cRightarrow> ('t \\\u003cRightarrow> 'd) \\\u003cRightarrow> 't list \\\u003cRightarrow> 'd set\" where\n  \"shelf D gap xs = {d \\\u003cin> D. \\\u003cexists>t\\\u003cin>set xs. gap t \\\u003cnoteq> d}\"\n\ndefinition misses :: \"'d set \\\u003cRightarrow> ('t \\\u003cRightarrow> 'd) \\\u003cRightarrow> 't set \\\u003cRightarrow> nat \\\u003cRightarrow> 't list set\" where\n  \"misses D gap T k = {xs \\\u003cin> draws T k. shelf D gap xs \\\u003cnoteq> D}\"\n\ndefinition wins :: \"'d set \\\u003cRightarrow> ('t \\\u003cRightarrow> 'd) \\\u003cRightarrow> 't set \\\u003cRightarrow> nat \\\u003cRightarrow> 't list set\" where\n  \"wins D gap T k = draws T k - misses D gap T k\"\n\nlemma finite_draws: \"finite T \\\u003cLongrightarrow> finite (draws T k)\"\n  unfolding draws_def by (rule finite_lists_length_eq)\n\nlemma count_draws: \"finite T \\\u003cLongrightarrow> card (draws T k) = card T ^ k\"\n  unfolding draws_def by (rule card_lists_length_eq)\n\nlemma shelf_Cons: \"shelf D gap (x # xs) = (D - {gap x}) \\\u003cunion> shelf D gap xs\"\n  by (auto simp: shelf_def)\n\nlemma one_case: \"shelf D gap [x] = D - {gap x}\"\n  by (auto simp: shelf_def)\n\nlemma shelf_append: \"shelf D gap (xs @ ys) = shelf D gap xs \\\u003cunion> shelf D gap ys\"\n  by (auto simp: shelf_def)\n\nlemma two_cases:\n  assumes \"gap x \\\u003cin> D\"\n  shows \"shelf D gap [x,y] = D \\\u003clongleftrightarrow> gap x \\\u003cnoteq> gap y\"\nproof\n  assume eq: \"shelf D gap [x,y] = D\"\n  have \"gap x \\\u003cin> shelf D gap [x,y]\" unfolding eq by (rule assms)\n  then have \"gap y \\\u003cnoteq> gap x\" by (simp add: shelf_def)\n  then show \"gap x \\\u003cnoteq> gap y\" by (rule not_sym)\nnext\n  assume ne: \"gap x \\\u003cnoteq> gap y\"\n  show \"shelf D gap [x,y] = D\"\n  proof (rule set_eqI)\n    fix d\n    show \"d \\\u003cin> shelf D gap [x,y] \\\u003clongleftrightarrow> d \\\u003cin> D\"\n      using ne by (cases \"gap x = d\") (auto simp: shelf_def)\n  qed\nqed\n\ntheorem failure_iff:\n  \"shelf D gap xs \\\u003cnoteq> D \\\u003clongleftrightarrow> (\\\u003cexists>d\\\u003cin>D. \\\u003cforall>t\\\u003cin>set xs. gap t = d)\"\n  unfolding shelf_def set_eq_iff by blast\n\ntheorem two_witnesses:\n  assumes \"x \\\u003cin> set xs\" \"gap x \\\u003cin> D\"\n  shows \"shelf D gap xs = D \\\u003clongleftrightarrow> (\\\u003cexists>y\\\u003cin>set xs. gap y \\\u003cnoteq> gap x)\"\n  using assms failure_iff[of D gap xs] by metis\n\nsection \\\u003copen>Count histories without enumerating them\\\u003cclose>\n\ndefinition fibre :: \"'t set \\\u003cRightarrow> ('t \\\u003cRightarrow> 'd) \\\u003cRightarrow> 'd \\\u003cRightarrow> 't set\" where\n  \"fibre T gap d = {t \\\u003cin> T. gap t = d}\"\n\nlemma finite_fibre: \"finite T \\\u003cLongrightarrow> finite (fibre T gap d)\"\n  by (simp add: fibre_def)\n\nlemma failure_partition:\n  \"misses D gap T k = (\\\u003cUnion>d\\\u003cin>D. draws (fibre T gap d) k)\"\n  unfolding misses_def draws_def failure_iff fibre_def by blast\n\n(* At k = 0 the empty list belongs to every fibre's history space.\n   At k > 0 any one ticket identifies the unique common omission. *)\nlemma disjoint_failures:\n  assumes \"0 \u003c k\" \"d \\\u003cnoteq> e\"\n  shows \"draws (fibre T gap d) k \\\u003cinter> draws (fibre T gap e) k = {}\"\nproof (rule equals0I)\n  fix xs\n  assume xs: \"xs \\\u003cin> draws (fibre T gap d) k \\\u003cinter> draws (fibre T gap e) k\"\n  then have \"xs \\\u003cnoteq> []\" using assms(1) by (auto simp: draws_def)\n  then obtain t where \"t \\\u003cin> set xs\" by (cases xs) auto\n  with xs assms(2) show False unfolding draws_def fibre_def by blast\nqed\n\ntheorem count_failures:\n  assumes \"finite D\" \"finite T\" \"0 \u003c k\"\n  shows \"card (misses D gap T k) = (\\\u003cSum>d\\\u003cin>D. card (fibre T gap d) ^ k)\"\nproof -\n  have fin: \"\\\u003cAnd>d. finite (fibre T gap d)\" using assms(2) by (rule finite_fibre)\n  have \"card (misses D gap T k) = (\\\u003cSum>d\\\u003cin>D. card (draws (fibre T gap d) k))\"\n    unfolding failure_partition\n    by (rule card_UN_disjoint) (intro ballI impI assms finite_draws fin disjoint_failures)+\n  also have \"... = (\\\u003cSum>d\\\u003cin>D. card (fibre T gap d) ^ k)\"\n    by (simp add: count_draws fin)\n  finally show ?thesis .\nqed\n\n(* Count the complement. The subset proof ensures that natural-number\n   subtraction here is exact, with no hidden truncation. *)\ntheorem count_wins:\n  assumes \"finite D\" \"finite T\" \"0 \u003c k\"\n  shows \"card (wins D gap T k) = card T ^ k - (\\\u003cSum>d\\\u003cin>D. card (fibre T gap d) ^ k)\"\nproof -\n  have fin: \"finite (misses D gap T k)\"\n    unfolding misses_def using finite_draws[OF assms(2), of k] by simp\n  have sub: \"misses D gap T k \\\u003csubseteq> draws T k\" by (simp add: misses_def)\n  show ?thesis unfolding wins_def card_Diff_subset[OF fin sub]\n    using count_failures[OF assms, of gap] count_draws[OF assms(2), of k] by simp\nqed\n\nlemma no_purchase: \"D \\\u003cnoteq> {} \\\u003cLongrightarrow> wins D gap T 0 = {}\"\n  by (auto simp: wins_def misses_def draws_def shelf_def)\n\ncorollary uniform_cases:\n  assumes \"finite D\" \"0 \u003c k\"\n  shows \"card (wins D id D k) = card D ^ k - card D\"\nproof -\n  have \"\\\u003cAnd>d. d \\\u003cin> D \\\u003cLongrightarrow> fibre D id d = {d}\" by (auto simp: fibre_def)\n  then show ?thesis by (simp add: count_wins[OF assms(1) assms(1) assms(2)])\nqed\n\nend\n", "Ticket_Factory": "theory Ticket_Factory\n  imports Case_Model\nbegin\n\nsection \\\u003copen>From a factory recipe to a sample space\\\u003cclose>\n\ntext \\\u003copen>Give each design d exactly w d numbered tickets. Its weight\n  counts omissions. A weight of zero means the design is always packed.\\\u003cclose>\n\ndefinition tickets :: \"'a set \\\u003cRightarrow> ('a \\\u003cRightarrow> nat) \\\u003cRightarrow> ('a \\\u003ctimes> nat) set\" where\n  \"tickets D w = (SIGMA d:D. {..\u003cw d})\"\n\nlemma finite_tickets: \"finite D \\\u003cLongrightarrow> finite (tickets D w)\"\n  by (simp add: tickets_def)\n\nlemma ticket_mass: \"finite D \\\u003cLongrightarrow> card (tickets D w) = sum w D\"\n  by (simp add: tickets_def)\n\nlemma ticket_fibre:\n  assumes \"d \\\u003cin> D\"\n  shows \"card (fibre (tickets D w) fst d) = w d\"\nproof -\n  have \"fibre (tickets D w) fst d = {d} \\\u003ctimes> {..\u003cw d}\"\n    using assms by (auto simp: fibre_def tickets_def)\n  then show ?thesis by (simp add: card_cartesian_product)\nqed\n\ntheorem recipe_losses:\n  assumes \"finite D\" \"0 \u003c k\"\n  shows \"card (misses D fst (tickets D w) k) = (\\\u003cSum>d\\\u003cin>D. (w d)^k)\"\n  by (simp add: count_failures[OF assms(1) finite_tickets[OF assms(1)] assms(2)]\n                ticket_fibre)\n\ntheorem recipe_wins:\n  assumes \"finite D\" \"0 \u003c k\"\n  shows \"card (wins D fst (tickets D w) k) = (sum w D)^k - (\\\u003cSum>d\\\u003cin>D. (w d)^k)\"\n  by (simp add: count_wins[OF assms(1) finite_tickets[OF assms(1)] assms(2)]\n                ticket_fibre ticket_mass assms)\n\nsection \\\u003copen>The secret replaces one ordinary figure\\\u003cclose>\n\ntext \\\u003copen>Designs 0 through n - 1 are ordinary. Design n is the secret.\n  There are a tickets omitting the secret and b tickets for each possible\n  ordinary omission. The case contains the secret on n*b of a+n*b tickets.\\\u003cclose>\n\ndefinition designs :: \"nat \\\u003cRightarrow> nat set\" where\n  \"designs n = insert n {..\u003cn}\"\n\ndefinition recipe :: \"nat \\\u003cRightarrow> nat \\\u003cRightarrow> nat \\\u003cRightarrow> nat \\\u003cRightarrow> nat\" where\n  \"recipe n a b d = (if d = n then a else b)\"\n\ndefinition factory :: \"nat \\\u003cRightarrow> nat \\\u003cRightarrow> nat \\\u003cRightarrow> (nat \\\u003ctimes> nat) set\" where\n  \"factory n a b = tickets (designs n) (recipe n a b)\"\n\nlemma finite_designs [simp]: \"finite (designs n)\" by (simp add: designs_def)\nlemma size_designs [simp]: \"card (designs n) = Suc n\" by (simp add: designs_def)\nlemma finite_factory [simp]: \"finite (factory n a b)\"\n  by (simp add: factory_def finite_tickets)\n\nlemma sum_recipe:\n  fixes f :: \"nat \\\u003cRightarrow> nat\"\n  shows \"(\\\u003cSum>d\\\u003cin>designs n. f (recipe n a b d)) = f a + n * f b\"\nproof -\n  have \"(\\\u003cSum>d\u003cn. f (recipe n a b d)) = (\\\u003cSum>d\u003cn. f b)\"\n    by (rule sum.cong) (auto simp: recipe_def)\n  then show ?thesis by (simp add: designs_def recipe_def[of n a b n])\nqed\n\nlemma factory_size: \"card (factory n a b) = a + n*b\"\n  unfolding factory_def ticket_mass[OF finite_designs]\n  using sum_recipe[of \"\\\u003clambda>x. x\" n a b] by simp\n\nlemma secret_tickets:\n  \"card {t \\\u003cin> factory n a b. n \\\u003cin> shelf (designs n) fst [t]} = n*b\"\nproof -\n  have eq: \"{t \\\u003cin> factory n a b. n \\\u003cin> shelf (designs n) fst [t]} = {..\u003cn} \\\u003ctimes> {..\u003cb}\"\n    by (auto simp: one_case factory_def tickets_def designs_def recipe_def)\n  show ?thesis unfolding eq by (simp add: card_cartesian_product)\nqed\n\ntheorem secret_law:\n  assumes \"0 \u003c k\"\n  shows \"card (wins (designs n) fst (factory n a b) k)\n       = (a + n*b)^k - (a^k + n*b^k)\"\nproof -\n  have mass: \"sum (recipe n a b) (designs n) = a + n*b\"\n    using factory_size[of n a b] by (simp add: factory_def ticket_mass)\n  show ?thesis unfolding factory_def recipe_wins[OF finite_designs assms] mass\n    using sum_recipe[of \"\\\u003clambda>x. x^k\" n a b] by simp\nqed\n\nend\n", "Balanced_Cases": "theory Balanced_Cases\n  imports Ticket_Factory\nbegin\n\nsection \\\u003copen>A discrete power inequality\\\u003cclose>\n\ntext \\\u003copen>All arithmetic stays in the natural numbers. The first lemma\n  compares pairing the larger factors together with crossing the pairs.\\\u003cclose>\n\nlemma ordered_pairs:\n  fixes a b c d :: nat\n  assumes \"a \\\u003cle> b\" \"c \\\u003cle> d\"\n  shows \"a*d + b*c \\\u003cle> a*c + b*d\"\nproof -\n  obtain u where b: \"b = a + u\" using assms(1) by (auto simp: le_iff_add)\n  obtain v where d: \"d = c + v\" using assms(2) by (auto simp: le_iff_add)\n  show ?thesis by (simp add: b d algebra_simps)\nqed\n\nlemma power_pair:\n  fixes x a :: nat\n  shows \"x*a^k + a*x^k \\\u003cle> x*x^k + a*a^k\"\nproof (cases \"x \\\u003cle> a\")\n  case True\n  then show ?thesis by (intro ordered_pairs power_mono) auto\nnext\n  case False\n  then have \"a \\\u003cle> x\" by simp\n  then have \"a*x^k + x*a^k \\\u003cle> a*a^k + x*x^k\" by (intro ordered_pairs power_mono) auto\n  then show ?thesis by (simp add: add.commute)\nqed\n\ntext \\\u003copen>The tangent bound for the power Suc k at a. Moving the\n  negative term to the right avoids truncated subtraction.\\\u003cclose>\n\nlemma power_tangent:\n  fixes x a :: nat\n  shows \"Suc k * x * a^k \\\u003cle> x^(Suc k) + k * a^(Suc k)\"\nproof (induction k)\n  case 0\n  show ?case by simp\nnext\n  case (Suc k)\n  have prev: \"a * (Suc k * x * a^k) \\\u003cle> a * (x^(Suc k) + k * a^(Suc k))\"\n    by (rule mult_le_mono2[OF Suc.IH])\n  (* The extra a*x^(k+1) occurs on opposite sides of the two bounds.\n     Adding first lets simplification cancel it without a case split. *)\n  note step = add_le_mono[OF prev power_pair[of x a \"Suc k\"]]\n  from step show ?case by (simp add: algebra_simps)\nqed\n\ntheorem balanced_minimizes_losses:\n  fixes w :: \"'d \\\u003cRightarrow> nat\"\n  assumes \"sum w D = card D * a\"\n  shows \"card D * a^(Suc k) \\\u003cle> (\\\u003cSum>d\\\u003cin>D. (w d)^(Suc k))\"\nproof -\n  have \"(\\\u003cSum>d\\\u003cin>D. Suc k * w d * a^k)\n        \\\u003cle> (\\\u003cSum>d\\\u003cin>D. (w d)^(Suc k) + k * a^(Suc k))\"\n    by (rule sum_mono) (rule power_tangent)\n  then have \"Suc k * (card D * a) * a^k\n        \\\u003cle> (\\\u003cSum>d\\\u003cin>D. (w d)^(Suc k)) + card D * (k * a^(Suc k))\"\n    by (simp add: sum.distrib assms flip: sum_distrib_left sum_distrib_right)\n  then show ?thesis by (simp add: algebra_simps)\nqed\n\ntext \\\u003copen>Rescale every weight by the number of designs. Now the mean\n  is integral even when the original ticket total was indivisible.\\\u003cclose>\n\ntheorem normalized_loss_bound:\n  fixes w :: \"'d \\\u003cRightarrow> nat\"\n  assumes \"0 \u003c card D\"\n  shows \"(sum w D)^(Suc k) \\\u003cle> card D ^ k * (\\\u003cSum>d\\\u003cin>D. (w d)^(Suc k))\"\nproof -\n  have avg: \"(\\\u003cSum>d\\\u003cin>D. card D * w d) = card D * sum w D\"\n    by (rule sum_distrib_left[symmetric])\n  have \"card D * (sum w D)^(Suc k)\n       \\\u003cle> card D * (card D ^ k * (\\\u003cSum>d\\\u003cin>D. (w d)^(Suc k)))\"\n    using balanced_minimizes_losses[OF avg, of k]\n    by (simp only: power_mult_distrib sum_distrib_left power_Suc ac_simps)\n  then show ?thesis using assms by simp\nqed\n\ntheorem independent_optimum:\n  assumes \"finite D\" \"0 \u003c card D\"\n  shows \"card (tickets D w)^(Suc k)\n         \\\u003cle> card D ^ k * card (misses D fst (tickets D w) (Suc k))\"\n  unfolding ticket_mass[OF assms(1)] recipe_losses[OF assms(1) zero_less_Suc]\n  by (rule normalized_loss_bound[OF assms(2)])\n\ntheorem uniform_attains_bound:\n  assumes \"finite D\"\n  shows \"card D ^ (Suc k) = card D ^ k * card (misses D id D (Suc k))\"\nproof -\n  have \"\\\u003cAnd>d. d \\\u003cin> D \\\u003cLongrightarrow> fibre D id d = {d}\" by (auto simp: fibre_def)\n  then show ?thesis\n    by (simp add: count_failures[OF assms assms] mult.commute)\nqed\n\nsection \\\u003copen>Why a guaranteed secret can hurt\\\u003cclose>\n\n(* The factories have different numbers of tickets. Cross-multiply\n   the loss counts by the OTHER factory's number of histories. *)\ntheorem guaranteed_secret_penalty:\n  assumes \"0 \u003c n\" \"0 \u003c k\"\n  shows \"card (misses (designs n) fst (factory n 0 1) (Suc k)) * (Suc n)^(Suc k)\n       > card (misses (designs n) fst (factory n 1 1) (Suc k)) * n^(Suc k)\"\nproof -\n  have loss: \"\\\u003cAnd>a. card (misses (designs n) fst (factory n a 1) (Suc k))\n           = a^(Suc k) + n\"\n    unfolding factory_def recipe_losses[OF finite_designs zero_less_Suc]\n    using sum_recipe[of \"\\\u003clambda>x. x^(Suc k)\" n _ 1] by simp\n  have strict: \"n^k \u003c (Suc n)^k\" by (rule power_strict_mono) (use assms in auto)\n  have g: \"card (misses (designs n) fst (factory n 0 1) (Suc k)) = n\"\n    unfolding loss by simp\n  have u: \"card (misses (designs n) fst (factory n 1 1) (Suc k)) = Suc n\"\n    unfolding loss by simp\n  have \"n * Suc n * n^k \u003c n * Suc n * (Suc n)^k\"\n    using assms strict by (simp only: mult_less_cancel1) simp\n  then show ?thesis unfolding g u by (simp only: power_Suc ac_simps)\nqed\n\nend\n", "Linked_Cases": "theory Linked_Cases\n  imports Case_Model\nbegin\n\nsection \\\u003copen>Same labels, any outcome\\\u003cclose>\n\ntext \\\u003copen>Here n counts ALL designs. A uniform seed (i,j) specifies a\n  pair of cases. Both omit i, except that for j below r the second case\n  omits the next design in cyclic order. The switch is hidden from buyers.\\\u003cclose>\n\ndefinition spin :: \"nat \\\u003cRightarrow> nat \\\u003cRightarrow> nat\" where\n  \"spin n i = (if Suc i = n then 0 else Suc i)\"\n\ndefinition unspin :: \"nat \\\u003cRightarrow> nat \\\u003cRightarrow> nat\" where\n  \"unspin n d = (if d = 0 then n - 1 else d - 1)\"\n\nlemma spin_closed: \"i \u003c n \\\u003cLongrightarrow> spin n i \u003c n\"\n  by (auto simp: spin_def)\n\nlemma spin_moves: \"1 \u003c n \\\u003cLongrightarrow> i \u003c n \\\u003cLongrightarrow> spin n i \\\u003cnoteq> i\"\n  by (auto simp: spin_def)\n\nlemma unspin_closed: \"d \u003c n \\\u003cLongrightarrow> unspin n d \u003c n\"\n  by (auto simp: unspin_def)\n\nlemma spin_unspin: \"d \u003c n \\\u003cLongrightarrow> spin n (unspin n d) = d\"\n  by (auto simp: spin_def unspin_def)\n\nlemma unspin_spin: \"i \u003c n \\\u003cLongrightarrow> unspin n (spin n i) = i\"\n  by (auto simp: spin_def unspin_def)\n\ndefinition seeds :: \"nat \\\u003cRightarrow> nat \\\u003cRightarrow> (nat \\\u003ctimes> nat) set\" where\n  \"seeds n m = {..\u003cn} \\\u003ctimes> {..\u003cm}\"\n\ndefinition second_gap :: \"nat \\\u003cRightarrow> nat \\\u003cRightarrow> nat \\\u003ctimes> nat \\\u003cRightarrow> nat\" where\n  \"second_gap n r p = (if snd p \u003c r then spin n (fst p) else fst p)\"\n\ndefinition pair_wins :: \"nat \\\u003cRightarrow> nat \\\u003cRightarrow> nat \\\u003cRightarrow> (nat \\\u003ctimes> nat) set\" where\n  \"pair_wins n m r =\n    {p \\\u003cin> seeds n m. shelf {..\u003cn} id [fst p, second_gap n r p] = {..\u003cn}}\"\n\nlemma seed_count: \"card (seeds n m) = n*m\"\n  by (simp add: seeds_def card_cartesian_product)\n\nlemma second_valid:\n  assumes \"p \\\u003cin> seeds n m\"\n  shows \"second_gap n r p \u003c n\"\n  using assms by (auto simp: second_gap_def seeds_def intro: spin_closed)\n\nlemma first_uniform:\n  assumes \"d \u003c n\"\n  shows \"card (fibre (seeds n m) fst d) = m\"\nproof -\n  have \"fibre (seeds n m) fst d = {d} \\\u003ctimes> {..\u003cm}\"\n    using assms by (auto simp: fibre_def seeds_def)\n  then show ?thesis by (simp add: card_cartesian_product)\nqed\n\ntext \\\u003copen>For each switch value j there is exactly one seed whose\n  second case omits d. Its first coordinate is the inverse rotation or d.\\\u003cclose>\n\ntheorem second_uniform:\n  assumes d: \"d \u003c n\"\n  shows \"card (fibre (seeds n m) (second_gap n r) d) = m\"\nproof -\n  let ?inv = \"\\\u003clambda>j. (if j \u003c r then unspin n d else d, j)\"\n  have eq: \"fibre (seeds n m) (second_gap n r) d = image ?inv {..\u003cm}\"\n  proof (rule set_eqI)\n    fix p :: \"nat \\\u003ctimes> nat\"\n    obtain i j where p: \"p = (i,j)\" by (cases p) simp\n    show \"p \\\u003cin> fibre (seeds n m) (second_gap n r) d \\\u003clongleftrightarrow> p \\\u003cin> image ?inv {..\u003cm}\"\n    proof\n      assume a: \"p \\\u003cin> fibre (seeds n m) (second_gap n r) d\"\n      then have i: \"i \u003c n\" and j: \"j \u003c m\" and s: \"second_gap n r (i,j) = d\"\n        by (simp_all add: p fibre_def seeds_def)\n      have \"p = ?inv j\" using s unspin_spin[OF i]\n        by (cases \"j \u003c r\") (auto simp: p second_gap_def)\n      then show \"p \\\u003cin> image ?inv {..\u003cm}\" by (rule image_eqI[where x=j]) (simp add: j)\n    next\n      assume \"p \\\u003cin> image ?inv {..\u003cm}\"\n      then show \"p \\\u003cin> fibre (seeds n m) (second_gap n r) d\"\n        using d unspin_closed[OF d] spin_unspin[OF d]\n        by (auto simp: fibre_def seeds_def second_gap_def split: if_splits)\n    qed\n  qed\n  have \"inj_on ?inv {..\u003cm}\" by (auto simp: inj_on_def)\n  then show ?thesis by (simp add: eq card_image)\nqed\n\ntheorem switch_decides:\n  assumes n: \"1 \u003c n\" and p: \"p \\\u003cin> seeds n m\"\n  shows \"shelf {..\u003cn} id [fst p, second_gap n r p] = {..\u003cn} \\\u003clongleftrightarrow> snd p \u003c r\"\nproof -\n  have i: \"fst p \u003c n\" using p by (auto simp: seeds_def)\n  have mem: \"id (fst p) \\\u003cin> {..\u003cn}\" using i by simp\n  show ?thesis unfolding two_cases[where gap=id, OF mem]\n    using spin_moves[OF n i] by (auto simp: second_gap_def)\nqed\n\n(* In the n by m grid of seeds, exactly the first r columns win.\n   This also handles the two extremes r = 0 and r = m. *)\nlemma winners_rectangle:\n  assumes \"1 \u003c n\" \"r \\\u003cle> m\"\n  shows \"pair_wins n m r = seeds n r\"\nproof -\n  have \"pair_wins n m r = {p \\\u003cin> seeds n m. snd p \u003c r}\"\n    unfolding pair_wins_def\n  proof (rule Collect_cong)\n    fix p\n    show \"(p \\\u003cin> seeds n m \\\u003cand> shelf {..\u003cn} id [fst p, second_gap n r p] = {..\u003cn})\n       = (p \\\u003cin> seeds n m \\\u003cand> snd p \u003c r)\"\n    proof (cases \"p \\\u003cin> seeds n m\")\n      case True\n      show ?thesis by (simp only: switch_decides[OF assms(1) True])\n    next\n      case False\n      then show ?thesis by simp\n    qed\n  qed\n  also have \"... = seeds n r\"\n    using assms(2) by (auto simp: seeds_def)\n  finally show ?thesis .\nqed\n\ntext \\\u003copen>The three counts certify the two marginal distributions and\n  the joint completion probability. The denominator n*m is positive.\\\u003cclose>\n\ntheorem any_rational_rate:\n  assumes \"1 \u003c n\" \"0 \u003c m\" \"r \\\u003cle> m\"\n  shows \"0 \u003c card (seeds n m)\"\n    and \"\\\u003cforall>d\u003cn. card (fibre (seeds n m) fst d) = m\"\n    and \"\\\u003cforall>d\u003cn. card (fibre (seeds n m) (second_gap n r) d) = m\"\n    and \"card (pair_wins n m r) * m = card (seeds n m) * r\"\n  using assms by (auto simp: first_uniform second_uniform seed_count\n    winners_rectangle mult.assoc mult.commute mult.left_commute)\n\nend\n", "Pairwise_Trap": "theory Pairwise_Trap\n  imports Linked_Cases\nbegin\n\nsection \\\u003copen>Can every two-case audit pass?\\\u003cclose>\n\ntext \\\u003copen>A point i and step j on an odd-sized clock generate the three\n  omissions i, i+j, i+2j+c. Each seed has mass 1/n squared. If any pair\n  of omissions recovers the seed uniquely, that pair has exactly the\n  distribution of two independent uniform draws.\\\u003cclose>\n\nsubsection \\\u003copen>Two cancellation rules on a clock\\\u003cclose>\n\nlemma clock_cancel:\n  fixes x y z n :: nat\n  assumes eq: \"(x+z) mod n = (y+z) mod n\" and pos: \"0 \u003c n\"\n  shows \"x mod n = y mod n\"\nproof -\n  let ?u = \"n - z mod n\"\n  have shift: \"\\\u003cAnd>t. ((t+z) mod n + ?u) mod n = t mod n\"\n  proof -\n    fix t\n    have \"((t+z) mod n + ?u) mod n = ((t + z mod n) mod n + ?u) mod n\"\n      by (simp only: mod_add_right_eq)\n    also have \"... = ((t + z mod n) + ?u) mod n\" by (rule mod_add_left_eq)\n    also have \"... = (t+n) mod n\"\n      using mod_less_divisor[OF pos, of z] by (simp add: add.assoc)\n    finally show \"((t+z) mod n + ?u) mod n = t mod n\" by simp\n  qed\n  show ?thesis using shift[of x] shift[of y] eq by metis\nqed\n\ntext \\\u003copen>On a clock of size 2h+1, multiplication by h+1 undoes doubling.\n  This is the only place where oddness matters.\\\u003cclose>\n\nlemma undo_double:\n  fixes n h x :: nat\n  assumes odd: \"n = 2*h + 1\" and x: \"x \u003c n\"\n  shows \"((2*x) mod n * (h+1)) mod n = x\"\nproof -\n  have id: \"2*x*(h+1) = x + x*n\" by (simp add: odd algebra_simps)\n  show ?thesis by (simp only: mod_mult_left_eq id mod_mult_self1 mod_less[OF x])\nqed\n\ndefinition middle :: \"nat \\\u003cRightarrow> nat \\\u003ctimes> nat \\\u003cRightarrow> nat\" where\n  \"middle n p = (fst p + snd p) mod n\"\n\ndefinition final_gap :: \"nat \\\u003cRightarrow> nat \\\u003cRightarrow> nat \\\u003ctimes> nat \\\u003cRightarrow> nat\" where\n  \"final_gap n c p = (middle n p + (snd p + c)) mod n\"\n\nlemma final_expanded:\n  \"final_gap n c p = (2 * snd p + (fst p + c)) mod n\"\n  unfolding final_gap_def middle_def mod_add_left_eq\n  by (simp only: mult_2 mult_2_right ac_simps)\n\ndefinition fair_pair ::\n  \"nat \\\u003cRightarrow> (nat \\\u003ctimes> nat \\\u003cRightarrow> nat) \\\u003cRightarrow> (nat \\\u003ctimes> nat \\\u003cRightarrow> nat) \\\u003cRightarrow> bool\" where\n  \"fair_pair n f g \\\u003clongleftrightarrow> bij_betw (\\\u003clambda>p. (f p,g p)) (seeds n n) (seeds n n)\"\n\n(* An injection into a finite square of the same size is onto. Each\n   ordered pair therefore occurs once, with no statistical tolerance. *)\nlemma recover_seed:\n  assumes valid: \"\\\u003cAnd>p. p \\\u003cin> seeds n n \\\u003cLongrightarrow> f p \u003c n \\\u003cand> g p \u003c n\"\n    and recover: \"\\\u003cAnd>p q. p \\\u003cin> seeds n n \\\u003cLongrightarrow> q \\\u003cin> seeds n n \\\u003cLongrightarrow>\n                       f p = f q \\\u003cLongrightarrow> g p = g q \\\u003cLongrightarrow> p = q\"\n  shows \"fair_pair n f g\"\nproof -\n  let ?F = \"\\\u003clambda>p. (f p,g p)\"\n  have inj: \"inj_on ?F (seeds n n)\"\n  proof (rule inj_onI)\n    fix p q assume a: \"p \\\u003cin> seeds n n\" and b: \"q \\\u003cin> seeds n n\" and eq: \"?F p = ?F q\"\n    show \"p = q\" by (rule recover[OF a b]) (use eq in simp_all)\n  qed\n  have sub: \"image ?F (seeds n n) \\\u003csubseteq> seeds n n\"\n  proof\n    fix t assume \"t \\\u003cin> image ?F (seeds n n)\"\n    then obtain p where p: \"p \\\u003cin> seeds n n\" and t: \"t = ?F p\" by blast\n    show \"t \\\u003cin> seeds n n\" using valid[OF p] by (simp add: t seeds_def)\n  qed\n  have fin: \"finite (seeds n n)\" by (simp add: seeds_def)\n  have \"image ?F (seeds n n) = seeds n n\"\n    by (rule card_subset_eq[OF fin sub]) (rule card_image[OF inj])\n  with inj show ?thesis unfolding fair_pair_def bij_betw_def by simp\nqed\n\nlemma seed_limits:\n  \"p \\\u003cin> seeds n n \\\u003cLongrightarrow> fst p \u003c n \\\u003cand> snd p \u003c n\"\n  by (simp add: seeds_def mem_Times_iff)\n\nlemma short_cancel:\n  fixes x y z n :: nat\n  assumes \"x \u003c n\" \"y \u003c n\" \"(x+z) mod n = (y+z) mod n\"\n  shows \"x = y\"\n  using clock_cancel[OF assms(3)] assms(1,2) by simp\n\nsubsection \\\u003copen>Each pair recovers the hidden seed\\\u003cclose>\n\nlemma first_middle:\n  assumes n: \"0 \u003c n\"\n  shows \"fair_pair n fst (middle n)\"\nproof (rule recover_seed)\n  fix p assume \"p \\\u003cin> seeds n n\"\n  then show \"fst p \u003c n \\\u003cand> middle n p \u003c n\"\n    using n by (auto simp: middle_def seeds_def)\nnext\n  fix p q assume p: \"p \\\u003cin> seeds n n\" and q: \"q \\\u003cin> seeds n n\"\n    and f: \"fst p = fst q\" and s: \"middle n p = middle n q\"\n  have \"snd p = snd q\"\n    by (rule short_cancel[where n=n and z=\"fst q\"])\n       (use seed_limits[OF p] seed_limits[OF q] s in \\\u003copen>simp_all add: middle_def f add.commute\\\u003cclose>)\n  with f show \"p = q\" by (rule prod_eqI)\nqed\n\nlemma first_final:\n  assumes odd: \"n = 2*h + 1\"\n  shows \"fair_pair n fst (final_gap n c)\"\nproof (rule recover_seed)\n  fix p assume \"p \\\u003cin> seeds n n\"\n  then show \"fst p \u003c n \\\u003cand> final_gap n c p \u003c n\"\n    using odd by (auto simp: final_gap_def seeds_def)\nnext\n  fix p q assume p: \"p \\\u003cin> seeds n n\" and q: \"q \\\u003cin> seeds n n\"\n    and f: \"fst p = fst q\" and t: \"final_gap n c p = final_gap n c q\"\n  have pos: \"0 \u003c n\" using odd by simp\n  have eq: \"(2*snd p) mod n = (2*snd q) mod n\"\n    by (rule clock_cancel[where z=\"fst q + c\", OF _ pos])\n       (use t in \\\u003copen>simp only: final_expanded f\\\u003cclose>)\n  have \"snd p = snd q\"\n    using undo_double[OF odd, of \"snd p\"] undo_double[OF odd, of \"snd q\"]\n      seed_limits[OF p] seed_limits[OF q] eq by metis\n  with f show \"p = q\" by (rule prod_eqI)\nqed\n\nlemma middle_final:\n  assumes n: \"0 \u003c n\"\n  shows \"fair_pair n (middle n) (final_gap n c)\"\nproof (rule recover_seed)\n  fix p assume \"p \\\u003cin> seeds n n\"\n  show \"middle n p \u003c n \\\u003cand> final_gap n c p \u003c n\"\n    using n by (simp add: middle_def final_gap_def)\nnext\n  fix p q assume p: \"p \\\u003cin> seeds n n\" and q: \"q \\\u003cin> seeds n n\"\n    and s: \"middle n p = middle n q\" and t: \"final_gap n c p = final_gap n c q\"\n  have j: \"snd p = snd q\"\n    by (rule short_cancel[where n=n and z=\"middle n q + c\"])\n       (use seed_limits[OF p] seed_limits[OF q] t in \\\u003copen>simp_all add: final_gap_def s ac_simps\\\u003cclose>)\n  have \"fst p = fst q\"\n    by (rule short_cancel[where n=n and z=\"snd q\"])\n       (use seed_limits[OF p] seed_limits[OF q] s in \\\u003copen>simp_all add: middle_def j\\\u003cclose>)\n  then show \"p = q\" using j by (rule prod_eqI)\nqed\n\ntheorem all_pairs_pass:\n  assumes \"n = 2*h + 1\"\n  shows \"fair_pair n fst (middle n) \\\u003cand> fair_pair n fst (final_gap n c)\n       \\\u003cand> fair_pair n (middle n) (final_gap n c)\"\n  using assms by (intro conjI first_middle first_final[OF assms] middle_final) simp_all\n\nsubsection \\\u003copen>The three-way event that a pair test cannot see\\\u003cclose>\n\ndefinition triple_misses :: \"nat \\\u003cRightarrow> nat \\\u003cRightarrow> (nat \\\u003ctimes> nat) set\" where\n  \"triple_misses n c = {p \\\u003cin> seeds n n.\n    shelf {..\u003cn} id [fst p, middle n p, final_gap n c p] \\\u003cnoteq> {..\u003cn}}\"\n\nlemma step_zero:\n  fixes i j n :: nat\n  assumes i: \"i \u003c n\" and j: \"j \u003c n\"\n  shows \"(i+j) mod n = i \\\u003clongleftrightarrow> j = 0\"\nproof\n  assume eq: \"(i+j) mod n = i\"\n  show \"j = 0\" by (rule short_cancel[where z=i and n=n, OF j])\n    (use i eq in \\\u003copen>simp_all add: add.commute\\\u003cclose>)\nnext\n  assume \"j = 0\" then show \"(i+j) mod n = i\" using i by simp\nqed\n\nlemma three_same:\n  assumes \"i \u003c (n::nat)\"\n  shows \"shelf {..\u003cn} id [i,j,l] \\\u003cnoteq> {..\u003cn} \\\u003clongleftrightarrow> j=i \\\u003cand> l=i\"\n  unfolding failure_iff using assms by auto\n\n(* The first two gaps agree precisely when the step is zero.\n   Given that event, the third agrees precisely when the offset is zero. *)\nlemma triple_test:\n  assumes p: \"p \\\u003cin> seeds n n\" and c: \"c \u003c n\"\n  shows \"p \\\u003cin> triple_misses n c \\\u003clongleftrightarrow> snd p = 0 \\\u003cand> c = 0\"\nproof -\n  have i: \"fst p \u003c n\" and j: \"snd p \u003c n\" using seed_limits[OF p] by simp_all\n  have eq: \"middle n p = fst p \\\u003clongleftrightarrow> snd p = 0\"\n    unfolding middle_def by (rule step_zero[OF i j])\n  have z: \"snd p = 0 \\\u003cLongrightarrow> (final_gap n c p = fst p \\\u003clongleftrightarrow> c = 0)\"\n    using eq step_zero[OF i c] by (simp add: final_gap_def)\n  show ?thesis by (cases \"snd p = 0\") (simp_all add: triple_misses_def p three_same[OF i] eq z)\nqed\n\ntheorem triple_loss_law:\n  assumes \"c \u003c n\"\n  shows \"card (triple_misses n c) = (if c=0 then n else 0)\"\nproof -\n  have eq: \"triple_misses n c = {p \\\u003cin> seeds n n. snd p = 0 \\\u003cand> c = 0}\"\n  proof (rule set_eqI)\n    fix p\n    show \"p \\\u003cin> triple_misses n c \\\u003clongleftrightarrow> p \\\u003cin> {p \\\u003cin> seeds n n. snd p = 0 \\\u003cand> c = 0}\"\n      by (cases \"p \\\u003cin> seeds n n\") (simp_all add: triple_test[OF _ assms] cong: conj_cong,\n        simp add: triple_misses_def)\n  qed\n  have \"triple_misses n c = (if c=0 then {..\u003cn} \\\u003ctimes> {0} else {})\"\n    unfolding eq using assms by (auto simp: seeds_def)\n  then show ?thesis by (simp add: card_cartesian_product)\nqed\n\nend\n"}</script>
+<script>// Twelve little couriers. All pieces are in mould coordinates, with the
+// centre seam at x=100 and the soles at y=256.
+const figure = (() => {
+  let serial = 0;
+  // First visible row, vinyl, trim, jacket, neckerchief.
+  const cast = [
+    [0,  'fff3de','ff9689','2351ba','f04424'],
+    [34, 'bc7148','743728','e34528','ffcf60'],
+    [39, '95c85e','477445','ffe18a','f06942'],
+    [21, '9185bc','ffc7bd','313677','ffaf45'],
+    [39, 'fff5df','cc8994','f58ea9','944162'],
+    [42, 'eed3ac','69392b','218a91','ffb932'],
+    [18, 'ef7338','673321','304e80','a8d7da'],
+    [35, '294e73','ff9c36','298abb','f04a27'],
+    [9,  'cf8757','713a28','447460','f3c158'],
+    [35, 'fff8e9','353343','e85226','ffe298'],
+    [17, '595084','c088bd','352758','f88b48'],
+    [50, 'ffbfbd','ef5681','3b83ae','ffe89c']
+  ];
+  return function figure(i,foil=false) {
+    const [top,body,trim,suit,scarf] = cast[i];
+    const id = 'courier'+(++serial)+'-';
+    let defs = '';
+    const fill = key => 'url(#'+id+key+')';
+    const path = (d,k,attrs='') => `<path d="${d}" fill="${fill(k)}" ${attrs}/>`;
+    const oval = (x,y,a,b,k,r=0) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${fill(k)}" transform="rotate(${r} ${x} ${y})"/>`;
+    const pair = s => s+'<g transform="translate(200 0) scale(-1 1)">'+s+'</g>';
+    const line = (d,w,c,opacity=1) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" opacity="${opacity}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const tint = (hex,t) => '#'+hex.match(/../g).map(h=>Math.round(parseInt(h,16)*(1-Math.abs(t))+255*Math.max(0,t)).toString(16).padStart(2,'0')).join('');
+    function gradient(key,stops,params='cx="35%" cy="24%" r="82%"',type='radialGradient') {
+      defs += `<${type} id="${id+key}" ${params}>`+stops.map(([offset,c,a=1])=>`<stop offset="${offset}%" stop-color="${c}" stop-opacity="${a}"/>`).join('')+`</${type}>`;
+    }
+    function mould(k,c,gold='ffbc33') {
+      const t = n=>tint(foil?gold:c,n);
+      gradient(k,foil ?
+        [[0,t(.94)],[10,t(.69)],[22,t(.15)],[39,t(-.09)],[52,t(.34)],[56,t(.61)],[60,t(.27)],[68,t(-.24)],[76,t(-.54)],[84,t(-.27)],[94,t(.31)],[100,t(-.36)]] :
+        [[0,t(.41)],[22,t(.16)],[48,t(0)],[69,t(-.10)],[83,t(-.27)],[92,t(-.14)],[100,t(-.31)]]);
+    }
+    mould('shell',body);
+    mould('trim',trim,'ba7016');
+    mould('suit',suit,'d48a1b');
+    mould('silk',scarf,'ffe489');
+    mould('milk','fff1d9','ffe899');
+    mould('peach','ff9785','e58e29');
+    mould('boot',i===7?trim:body,'edaa24');
+    mould('button','ffcc51','ffcc51');
+    gradient('eye',[[0,'#56433c'],[29,'#271c21'],[68,'#140f18'],[90,'#38262a'],[100,'#140e13']]);
+    gradient('shade',[[0,'#270e1b',.52],[64,'#270e1b',.32],[100,'#270e1b',0]],'r="50%"');
+    gradient('light',[[0,'white',.8],[100,'white',0]],'r="50%"');
+    gradient('glint',[[0,'white'],[100,'#fffce6']]);
+    gradient('pink',[[0,foil?'#ff7800':'#ff674d',.67],[100,'#f7584a',0]],'r="50%"');
+    const ink='#2b181c';
+    const gleam=(x,y,w,h,r)=>oval(x,y,w,h,'light',r)+oval(x,y,w*.44,h*.28,'glint',r);
+
+    // Boots, body, mitten cuffs and moulded jacket.
+    let toy = pair(oval(76,231,22,22,'suit')+
+      oval(72,242,24,14,'boot',-6)+oval(68,238,14,5,'light',-12));
+    toy += pair(oval(51,201,16,27,'suit',26)+oval(41,217,13,14,'boot',20)+
+      oval(46,213,7,6,'boot')+oval(46,207,15,6,'suit',25));
+    toy += path('M62 181Q100 162 138 181C150 216 153 235 127 237Q100 240 73 237C47 235 50 214 62 181Z','suit');
+    toy += line('M100 203V235',2,'#301933',.27)+line('M103 206V234',1.6,'white',.28);
+    for (const y of [213,227]) toy+=oval(100,y+1,7,6,'shade')+oval(100,y,4.3,4.3,'button');
+    toy += oval(100,190,56,26,'shade')+
+      path('M127 194Q152 177 166 188L159 195L165 203Q143 209 127 194','silk')+
+      path('M62 182Q98 191 138 181L143 193Q105 211 58 193Z','silk')+
+      oval(135,194,11,10,'silk')+oval(100,183,64,17,'shade');
+
+    // Cast the ears behind the head. Small asymmetries keep the long ears
+    // and stems from looking like mirrored graphics.
+    const ear = (x,y,w,h,r,k='shell',inside='trim') =>
+      `<g transform="translate(${x} ${y}) rotate(${r})">`+
+        oval(0,0,w,h,k)+oval(0,h*.09,w*.67,h*.74,'shade')+
+        oval(0,h*.11,w*.53,h*.64,inside)+oval(-w*.52,-h*.59,w*.35,h*.25,'light',28)+'</g>';
+    const points = path('M24 103C14 78 13 27 24 26Q39 21 77 70Z','shell')+
+      path('M32 89Q23 57 30 40Q44 44 63 73Z','trim');
+    switch(i) {
+      case 0: toy+=ear(67,53,21,50,-11)+ear(135,57,21,48,18); break;
+      case 1: case 9: toy+=pair(ear(41,67,29,29,-21,i===9?'trim':'shell',i===9?'shell':'trim')); break;
+      case 2: toy+=pair(oval(57,73,31,31,'shell')); break;
+      case 3: case 6: case 10: toy+=pair(points); break;
+      case 4: toy+=pair(ear(28,113,18,31,37,'milk','trim')); break;
+      case 5: toy+=pair(oval(27,111,21,49,'trim',12)); break;
+      case 7: toy+=path('M83 69Q66 30 91 43L109 59Q134 32 132 51L117 73Z','shell');break;
+      case 8: toy+=pair(line('M75 76Q49 51 57 21M54 43Q36 43 33 30',15,'#'+(foil?'b07222':trim))+
+        line('M68 64Q49 41 56 19M51 41Q36 39 32 28',4,'white',.34)+ear(31,77,19,30,-49));break;
+      case 11: toy+=pair(oval(30,85,13,29,'trim',-42)+oval(26,117,16,24,'trim',-74)+oval(30,144,13,24,'trim',61));break;
+    }
+    if(i===4) for(let j=0;j<12;j++) {
+      const a=j*Math.PI/6;
+      toy+=oval(100+69*Math.cos(a),125+58*Math.sin(a),22,23,'shell');
+    }
+    const head='M19 127C21 81 54 57 100 57S179 81 181 127C189 177 150 192 100 192S11 177 19 127Z';
+    toy+=path(head,'shell');
+    if(i===0 || i===1 || i===3 || i===9) toy+=oval(65,81,32,11,'light',-25);
+    if(i===2) toy+=pair(oval(57,76,23,24,'milk'));
+    if(i===3) toy+=pair(line('M28 128L41 131M27 141L39 141',6,ink,.4))+
+      line('M87 69L90 81M100 67V86M113 69L110 81',6,ink,.32);
+    if(i===4) toy+=oval(100,131,69,56,'trim')+oval(67,87,27,18,'shell',-22)+oval(128,86,26,17,'shell',20)+oval(98,78,25,20,'shell');
+    if(i===5 || i===9) {
+      const patch=oval(65,128,24,29,'trim',31);
+      toy+=i===9?pair(patch):patch;
+    }
+    if(i===6) toy+=path('M23 137Q54 118 100 151Q146 118 177 137C173 203 27 203 23 137','milk')+
+      pair(path('M21 69Q17 33 24 27Q32 22 53 44Q32 42 21 69','trim'));
+    if(i===7 || i===10) toy+=path('M100 110C46 56 4 158 62 180Q100 194 138 180C196 158 154 56 100 110','milk');
+    if(i===8) toy+=pair(oval(49,109,5,4,'milk')+oval(63,97,5,4,'milk')+oval(79,106,5,4,'milk'));
+    if(i===11) toy+=pair(oval(76,99,4,4,'trim')+oval(89,93,3,3,'trim'));
+
+    // Glass insets and pad-printed expressions.
+    const y=i===2?76:132, x=i===2?57:65;
+    const eye=oval(x,y+1,12,14,'shade')+oval(x,y,8.6,10,'eye')+
+      oval(x-2.5,y-4,2.8,2.6,'glint')+oval(x+3,y+4,2,1.6,'light');
+    toy+=pair(oval(49,151,20,12,'pink')+oval(47,149,4,1.6,'light',-15));
+    toy+=i===3?eye+line('M127 134Q135 124 143 134',4,ink):pair(eye);
+    if([1,4,5,8,9].includes(i)) toy+=oval(100,151,26,20,'shade')+oval(100,149,24,19,'milk');
+    if(i===2 || i===11) {
+      toy+=line(i===2?'M62 137Q100 157 138 137':'M82 140Q100 156 118 140',4,ink);
+      if(i===2) toy+=pair(oval(93,126,2.5,3,'eye'));
+    } else if(i===7) toy+=path('M85 142Q100 124 115 142Q100 161 85 142','trim');
+    else {
+      if(i===10) toy+=pair(path('M86 151L93 153L89 162Z','glint'));
+      toy+=line('M100 143V150M89 152Q95 157 100 150Q106 157 111 152',3.3,ink);
+      toy+=path('M91 140C91 134 109 134 109 140Q100 154 91 140Z',i===0?'peach':'eye');
+      toy+=oval(97,139,3,1.4,'light');
+    }
+    if(foil) toy+=gleam(54,85,16,5,-33)+gleam(169,115,4,12,-14)+
+      path('M144 77Q145 90 156 91Q145 93 144 105Q142 93 132 91Q142 89 144 77Z','glint');
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${top} 200 ${260-top}" aria-hidden="true"><defs>${defs}</defs>${toy}</svg>`;
+  };
+})();
+
+// The cartons are drawn in three planes. The two print runs share a die line
+// and a postage-stamp illustration, with different stock and spot inks.
+const parcel = (() => {
+  let serial = 0;
+  return function parcel(blue=false){
+    const id='post'+(++serial);
+    const [ink,edge,shade,paper,accent]=blue?
+      ['#2048b6','#153187','#0c1d59','#fff5ce','#f6bf46']:
+      ['#ea432b','#b12113','#7c180f','#fff2d2','#ffbdac'];
+    const front=blue?'matrix(1 -.076 0 1 72 42)':'matrix(1 .076 0 1 9 27)';
+    const side=blue?'matrix(.79 .24 0 1 8 23)':'matrix(.79 -.24 0 1 202 42)';
+    const flap=blue?'72 42 8 23 202 8 265 27':'9 27 71 8 265 23 202 42';
+    const sideInk=blue?'#e0dcf8':'#ffe7ce';
+    const seal=blue?
+      '<circle cx="96" cy="132" r="66" fill="#85a2f5"/><path d="M46 88L55 108L74 113L55 120L48 140L41 120L23 113L41 106Z" fill="#fff7c8"/>':
+      '<circle cx="96" cy="132" r="65" fill="#ffb592"/><circle cx="145" cy="110" r="16" fill="#ffed88"/>';
+    const edges=Array.from({length:16},(_,i)=>`<path d="M${i*12} 0h7l-5 7h-7z" fill="${i%2?ink:blue?'#da3624':'#20459c'}"/>`).join('');
+    const lines=Array.from({length:29},(_,i)=>`<rect x="${10+2.1*i}" y="176" width="${i%3===1?1.62:.86}" height="${i%5===0?23:20}" fill="${shade}"/>`).join('');
+    const stamp = blue?
+      `<circle cx="11" cy="19" r="13"/><circle cx="50" cy="19" r="13"/><rect x="3" y="11" width="55" height="43" rx="21"/>`:
+      `<ellipse cx="17" cy="9" rx="7" ry="17" transform="rotate(-14 17 9)"/><ellipse cx="42" cy="9" rx="7" ry="17" transform="rotate(14 42 9)"/><rect x="3" y="15" width="54" height="39" rx="18"/>`;
+    return `<svg viewBox="0 0 274 278" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="${id}side"><stop stop-color="${blue?edge:shade}"/><stop offset="1" stop-color="${blue?shade:edge}"/></linearGradient>
+      <linearGradient id="${id}front" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="white" stop-opacity=".16"/><stop offset=".4" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="#341807" stop-opacity=".15"/></linearGradient>
+      <linearGradient id="${id}foil" x1="0" x2="1" y1="1" y2="0"><stop stop-color="#df9e22"/><stop offset=".45" stop-color="#fffac1"/><stop offset=".57" stop-color="#f8cb50"/><stop offset="1" stop-color="#ffea87"/></linearGradient>
+    </defs>
+    <polygon points="${flap}" fill="${paper}" stroke="${edge}" stroke-width=".6"/>
+    <g transform="${blue?'matrix(1 -.077 -.81 -.24 72 42)':'matrix(1 .077 .81 -.24 9 27)'}">
+     <rect width="193" height="77" fill="${accent}"/><rect x="1" y="3" width="191" height="68" fill="${paper}"/>
+     <path d="M0 73H193M16 0V73M177 0V73" fill="none" stroke="#341a0d" opacity=".22"/>
+     <rect x="68" y="0" width="53" height="77" fill="${ink}"/>
+     <path d="M74 19H114M74 29H114M74 39H114M74 49H114" stroke="${paper}" stroke-width="4"/>
+    </g>
+    <g transform="${side}">
+      <rect width="81" height="224" fill="url(#${id}side)"/>
+      <g fill="${sideInk}" font-family="Arial,sans-serif" text-anchor="middle">
+        <text x="40" y="16" font-size="7" letter-spacing="1.2" font-weight="bold">SERIES 01</text>
+        <path d="M8 22H73M8 128H73M8 154H73" stroke="${sideInk}" stroke-width=".65"/>
+        ${Array.from({length:12},(_,i)=>`<g transform="translate(${15+23*(i%3)} ${38+24*Math.floor(i/3)})"><circle r="8.4" opacity=".82"/><path d="M-4 -5v-5M4 -5v-5" stroke="${sideInk}" stroke-width="3.2" stroke-linecap="round"/><circle cx="-3" cy="0" r="1.3" fill="${shade}"/><circle cx="3" cy="0" r="1.3" fill="${shade}"/></g>`).join('')}
+        <text x="40" y="145" font-size="9" font-weight="bold">12 DESIGNS</text>
+      </g>
+      <rect x="6" y="171" height="39" width="69" fill="#f3e7cf"/>${lines}
+      <text x="40" y="206" font-family="monospace" text-anchor="middle" font-size="6" fill="${shade}" letter-spacing=".6">0 1312 1224</text>
+    </g>
+    <g transform="${front}">
+      <rect width="193" height="224" fill="${ink}"/>
+      <rect width="193" height="7" fill="${paper}"/>${edges}
+      <g fill="${paper}" text-anchor="middle">
+        <text x="96" y="27" font-size="8.2" font-family="Arial,sans-serif" font-weight="bold" letter-spacing="3.2">SPECIAL DELIVERY</text>
+        <text x="95" y="67" font-family="Georgia,serif" font-style="italic" font-weight="bold" font-size="44" letter-spacing="-3.5" stroke="${paper}" stroke-width="1.2" textLength="163" lengthAdjust="spacingAndGlyphs">Tiny Post</text>
+      </g>
+      <g transform="translate(0 5) scale(1 .96)">
+        ${seal}
+        <g transform="translate(63 95) scale(1.13)" fill="${paper}" stroke="${ink}" stroke-width="2.6">
+          ${stamp}
+          <g fill="${ink}" stroke="none"><circle cx="18" cy="34" r="2.5"/><circle cx="43" cy="34" r="2.5"/><ellipse cx="30.5" cy="38" rx="3.2" ry="2.4"/></g>
+          <path d="M30 39v3m-5 0q3 3 5 0q3 3 6 0" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        </g>
+        <g transform="rotate(-7 97 163)" stroke="${ink}" stroke-width="2.2" fill="${paper}">
+          <rect x="55" y="146" width="86" height="48" rx="3"/><path d="M56 193l42-31 42 31M55 146l43 29 43-29" stroke-linejoin="round"/>
+          <path d="M98 164c-6-8-15 0 0 10 15-10 6-18 0-10" fill="${ink}"/>
+        </g>
+        <path d="M27 96q10 2 11 13q2-10 11-13q-10-1-11-13q-1 12-11 13M137 82q7 1 9 10q1-9 9-10q-8-2-9-10q-2 9-9 10" fill="${paper}"/>
+        <g transform="translate(152 165) rotate(10)">
+          <circle r="25" fill="url(#${id}foil)" stroke="${shade}" stroke-width=".65"/>
+          <circle r="21.5" fill="none" stroke="${shade}" stroke-width="1" stroke-dasharray="1.5 1.5"/>
+          <text text-anchor="middle" font-family="Georgia,serif" fill="${shade}" font-size="28" font-weight="bold" y="8">${blue?'B':'A'}</text>
+        </g>
+      </g>
+      <path d="M10 201H183" stroke="${paper}" stroke-width=".7"/>
+      <text x="12" y="215" fill="${paper}" font-family="Arial,sans-serif" font-size="8" font-weight="bold" letter-spacing=".95">12 VINYL FIGURES</text>
+      <text x="181" y="215" fill="${paper}" font-family="Arial,sans-serif" font-size="8" text-anchor="end" font-weight="bold">VOL. 01</text>
+      <rect width="193" height="224" fill="url(#${id}front)"/>
+      <path d="M1 1h191v222" stroke="#fffbdf" stroke-width="1.3" fill="none" opacity=".35"/>
+    </g></svg>`;
+  };
+})();
+
+'use strict';
+
+const $ = id => document.getElementById(id);
+const main = $('main');
+const sources = JSON.parse($('sources').textContent);
+const count = Object.values(sources).join('\n').match(/^(lemma|theorem|corollary) /gm).length;
+const names=['Pip','Kite','Moss','Moon','Wool','Bay','Ember','Blue','Olive','Tip','Dusk','Fin'];
+const closeNotes=()=>$('notes').close();
+$('close').onclick=closeNotes;
+$('notes').onclick=e=>{if(e.target===$('notes') && (e.clientX<$('notes').getBoundingClientRect().left || e.clientX>$('notes').getBoundingClientRect().right))closeNotes();};
+function notes(title,body){
+  $('noteBody').innerHTML=`<h2 id="notesName">${title}</h2>${body}`;
+  $('notes').showModal();
+}
+function heading(label,title,lead){
+  return `<div class="heading"><h1>${title}</h1><p>${lead}</p></div>`;
+}
+const star='<svg viewBox="0 0 32 40" aria-hidden="true"><path d="M16 0Q17 18 32 20Q17 21 16 40Q15 21 0 20Q15 18 16 0" fill="currentColor"/></svg>';
+function product(b){
+  return `<span class="product ${b?'blue':'red'}" aria-hidden="true">
+    <span class="stock">${parcel(b)}</span>
+    <span class="model">${figure(b?1:0,b)}</span>
+    ${b?`<span class="glow">${star}${star}</span>`:''}
+    </span>`;
+}
+
+// Counts are integers. Only the presentation rounds ratios to percentages.
+const total=12n**12n, allPlain=11n**12n;
+let factorial=1n;
+for(let k=2n;k<=12n;k++)factorial*=k;
+const tasks=[
+  {name:'Full set',a:factorial,b:total-allPlain-1n,title:'B is <em>12,061.9×</em> as likely.',
+   short:'One repeat ruins A. With B, one case of each kind is enough.',
+   why:'A has to pull all 12 different foils in 12 tries. B needs any mix of regular and all-foil cases.',
+   math:'A wins on 12! permutations. B wins on 12¹² − 11¹² − 1 histories. An all-foil run misses every regular.',
+   link:'#proofs/The_Missing_Thirteenth/twelve_thousand_fold'},
+  {name:'One favourite foil',a:total-allPlain,b:total-allPlain,title:'It’s <em>a tie.</em>',
+   short:'Your favourite has a 1 in 12 chance of being foil in either case.',
+   why:'Pick one character. In A, one of 12 tickets makes that character foil. In B, the jackpot ticket does the same.',
+   math:'Both miss your favourite on 11¹² histories. This tie holds at any budget.',
+   link:'#proofs/Foil_Paradox/favourite_tie'},
+  {name:'Any foil',a:total,b:total-allPlain,title:'A wins <em>immediately.</em>',
+   short:'A guarantees a foil. B can still miss twelve times in a row.',
+   why:'Even after 12 cases, B has about a 35% chance of giving you no foils.',
+   math:'A has zero losing histories. B loses on 11¹² histories because each case has 11 regular tickets.',
+   link:'#proofs/Foil_Paradox/first_foil'}
+];
+const commas=x=>x.toLocaleString('en-US');
+function pct(x){
+  const p=100*Number(x)/Number(total);
+  return (p===100?'100':p.toFixed(p<1?5:2))+'%';
+}
+let pick='',goal=0;
+function rules(){
+  notes('What’s in a case?',`<p>Each case holds all 12 characters, one of each. Every character has a regular and a gold foil version.</p>
+  <div class="cast">${names.map((name,i)=>`<div>${figure(i)}<small>${name}</small></div>`).join('')}</div>
+  <p><b>A</b> turns one uniformly random character into a foil. <b>B</b> turns all 12 into foils with probability 1/12. Otherwise B has 12 regulars.</p>
+  <p>Choose one factory for all 12 cases. Equal prices, independent draws, no trading.</p>`);
+}
+function foilPage(){
+  if(pick){results();return;}
+  main.innerHTML=`<div class="foil">
+    ${heading('','Which case would you <em>pick?</em>','12 cases. 12 characters per case. Collect all 24 versions.')}
+    <div class="duel">
+      <button class="choice" data-vote="A" aria-label="Pick A, one guaranteed foil">${product(false)}
+       <span class="option"><b>A</b>One guaranteed</span><span class="terms">1 random foil in every case</span></button>
+      <button class="choice" data-vote="B" aria-label="Pick B, all or nothing">${product(true)}
+       <span class="option"><b>B</b>All or nothing</span><span class="terms">1 in 12 chance of all 12 foils</span></button>
+      <button class="tie" data-vote="tie" aria-label="Predict a tie">Tie</button>
+    </div>
+    <div class="tools"><button class="text" id="openRules">See the 12 characters</button>
+      <span>Regular + foil</span><button class="text" id="showOdds">Reveal odds <i>→</i></button>
+    </div></div>`;
+  $('openRules').onclick=rules;
+  main.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>vote(b.dataset.vote));
+  $('showOdds').onclick=()=>vote('none');
+}
+function vote(x){pick=x;goal=0;results();main.focus({preventScroll:true});window.scrollTo(0,0);}
+function results(){
+  const g=tasks[goal];
+  main.innerHTML=`<div class="foil result">
+    <div class="switches" aria-label="Collection goal">${tasks.map((t,i)=>`<button aria-pressed="${i===goal}" data-goal="${i}">${t.name}</button>`).join('')}</div>
+    <div aria-live="polite">${heading('',g.title,g.short)}</div>
+    <div class="duel">${['A','B'].map((key,i)=>`<div class="stat">
+      ${product(!!i)}<span class="digits">${pct(i?g.b:g.a)}</span>
+      <span class="terms">${key} · ${i?'All or nothing':'One guaranteed'}${pick===key?' · Your pick':''}</span>
+      </div>`).join('')}</div>
+    <div class="tools"><button class="text" id="reset">← Start over</button>
+      <button id="explain" class="text">${pick==='tie'?'You picked a tie · ':''}See the maths</button>
+      <a class="text" href="${g.link}">Isabelle proof ↗</a>
+    </div></div>`;
+  main.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{
+    goal=+b.dataset.goal; results();main.querySelector(`[data-goal="${goal}"]`).focus({preventScroll:true});
+  });
+  $('reset').onclick=()=>{pick='';goal=0;foilPage();};
+  $('explain').onclick=()=>notes(g.name,`<p>${g.why}</p><p>${g.math}</p>
+    <table><caption>Winning histories out of ${commas(total)}</caption>
+    <tr><th>A</th><td>${commas(g.a)}</td></tr><tr><th>B</th><td>${commas(g.b)}</td></tr></table>
+    <p>Each case draws one of 12 equally likely tickets. There are 12¹² ordered histories.</p>
+    <a class="text" href="${g.link}">Read the proof ↗</a>`);
+}
+function lastPage(){
+  main.innerHTML=`<div class="experiment">
+    ${heading('','Stay or <em>switch?</em>','One secret replaces a regular in 1 out of 12 cases.')}
+    <div class="bench"><div class="counter"><div class="boxes" id="boxes" aria-hidden="true"></div>
+      <label for="seen" id="seenLabel"></label><input type="range" min="0" max="11" value="11" id="seen">
+      <button id="chase" aria-pressed="false">Secret already pulled</button></div>
+      <div class="reading" aria-live="polite"><span>Next box here</span><strong id="chance"></strong>
+      <span>Fresh case &nbsp; 1 in 144</span><h2 id="choice"></h2></div></div>
+    <div class="tools"><button class="text" id="clear">Reset</button>
+      <button class="text" id="why">Why these odds?</button><a class="text" href="#proofs/The_Missing_Thirteenth/last_box">Isabelle proof ↗</a></div>
+    </div>`;
+  let secret=false;
+  function paint(){
+    const s=+$('seen').value;
+    $('seenLabel').textContent=`${s} watched · ${12-s} left`;
+    $('boxes').innerHTML=names.map((_,i)=>`<div class="slot">${i<s?figure(i,secret&&i===0):'<span>?</span>'}</div>`).join('');
+    $('chance').textContent=secret?'0%':'1 in '+(144-s);
+    $('choice').textContent=secret?'Switch.':s?'Stay.':'Either.';
+    $('chase').setAttribute('aria-pressed',String(secret));
+  }
+  $('chase').onclick=()=>{secret=!secret;$('seen').min=secret?'1':'0';if(secret&&+$('seen').value===0)$('seen').value=1;paint();};
+  $('seen').oninput=paint;
+  $('clear').onclick=()=>{secret=false;$('seen').min='0';$('seen').value=0;paint();};
+  $('why').onclick=()=>notes('Count the tickets.',`<p>Of 144 tickets, 132 give no secret. Each remaining ticket puts the secret in a different slot.</p>
+    <p>${secret?'Someone pulled the only possible secret. Every box left is regular.':`You saw ${$('seen').value} ordinary pulls, leaving ${144-Number($('seen').value)} possible tickets. Only one puts a secret in the next slot.`}</p>
+    <p>Only count pulls you saw. An empty slot alone tells you nothing.</p><a class="text" href="#proofs/Open_Case/one_winning_ticket">One winning ticket ↗</a>`);
+  paint();
+}
+
+// Enumerate all 169 seeds to show the pair projection the auditor sees.
+// This is a small visual check. Pairwise_Trap proves the general odd-size result.
+function auditSeeds(offset,pair){
+  const cells=Array.from({length:169},()=>({count:0,fail:0}));
+  const [x,y]=[[0,1],[0,2],[1,2]][pair];
+  for(let i=0;i<13;i++) for(let j=0;j<13;j++){
+    const gaps=[i,(i+j)%13,(i+2*j+offset)%13];
+    const cell=cells[13*gaps[x]+gaps[y]];
+    cell.count++;
+    if(gaps[0]===gaps[1]&&gaps[1]===gaps[2]) cell.fail++;
+  }
+  return cells;
+}
+
+
+function auditPage(){
+  main.innerHTML=`<div class="experiment">
+    ${heading('','Every pair passes. <em>Enough?</em>','Three cases. Each omits one of 13 designs. You want all 13.')}
+    <div class="bench"><div class="matrix">
+      <div class="switches" id="pairs" aria-label="Cases to inspect">${['1 + 2','1 + 3','2 + 3'].map((s,i)=>`<button data-pair="${i}">${s}</button>`).join('')}</div>
+      <div class="auditgrid" id="grid" role="img" aria-label="Omission pairs"></div>
+      <span id="key"></span></div>
+      <div class="reading"><div class="switches"><button id="zero">Offset 0</button><button id="one">Offset 1</button></div>
+      <div id="summary" aria-live="polite"></div>
+      <button class="solid" id="show"></button></div>
+    </div>
+    <div class="tools"><button id="explanation" class="text">How to read the grid</button>
+      <a class="text" href="#proofs/The_Missing_Thirteenth/audit_blind_spot">Isabelle proof ↗</a></div></div>`;
+  let offset=0,pair=0,show=false;
+  function paint(){
+    const cells=auditSeeds(offset,pair);
+    const fail=cells.reduce((s,x)=>s+x.fail,0);
+    const passed=cells.filter(c=>c.count===1).length;
+    $('pairs').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===pair)));
+    $('zero').setAttribute('aria-pressed',String(!offset));$('one').setAttribute('aria-pressed',String(!!offset));
+    $('grid').innerHTML=cells.map((c,i)=>`<span class="${show&&c.fail?'bad':''}" title="Missing designs ${Math.floor(i/13)} and ${i%13}">${show&&c.fail?'×':c.count}</span>`).join('');
+    $('grid').setAttribute('aria-label',`13 by 13 table. ${passed} pairs appear once.${show?' '+fail+' failures.':''}`);
+    $('key').textContent=show?`${fail} failed collections out of 169`:'Every omission pair appears once.';
+    $('show').textContent=show?'Back to pairs':'Reveal all three →';
+    $('summary').innerHTML=show?`<span>Full set after three</span><strong>${((169-fail)*100/169).toFixed(2)}%</strong><span>Independent cases would give 99.41%.</span>`:
+      `<span>Pairs matching the prediction</span><strong>${passed} / 169</strong><span>All pairwise checks pass.</span>`;
+  }
+  $('pairs').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{pair=i;paint();});
+  $('zero').onclick=()=>{offset=0;paint();};$('one').onclick=()=>{offset=1;paint();};
+  $('show').onclick=()=>{show=!show;paint();};
+  $('explanation').onclick=()=>notes('What the audit misses',`<p>Choose two cases. Rows and columns represent the design each one omits. Every pair occurs once, exactly as with independent sampling.</p>
+    <p>Choose a start <i>i</i> and a step <i>j</i> uniformly from 0 to 12. On a 13-position clock the omissions are <i>i</i>, <i>i + j</i> and <i>i + 2j + offset</i>.</p>
+    <p>The collection fails only when all three omissions match. Try each offset with the results visible.</p>
+    <a class="text" href="#proofs/Pairwise_Trap/all_pairs_pass">Why every pair passes ↗</a>`);
+  paint();
+}
+
+const proofTitles={
+  The_Missing_Thirteenth:'Exact numbers used in the demo',
+  Foil_Paradox:'When guarantees hurt',
+  Open_Case:'What a known opening tells you',
+  Case_Model:'From tickets to histories',
+  Ticket_Factory:'Secrets and replacement',
+  Balanced_Cases:'The best independent packing rule',
+  Linked_Cases:'The same odds can hide any success rate',
+  Pairwise_Trap:'Every pair can look independent'
+};
+// Readability mode changes glyphs only. The source view preserves Isabelle escapes.
+const symbols={open:'‹',close:'›',in:'∈',notin:'∉',le:'≤',ge:'≥',Rightarrow:'⇒',Longrightarrow:'⟹',And:'⋀',
+  Sum:'∑',Union:'⋃',union:'∪',inter:'∩',times:'×',subseteq:'⊆',subset:'⊂',longleftrightarrow:'⟷',
+  longrightarrow:'⟶',noteq:'≠',and:'∧',or:'∨',not:'¬',forall:'∀',exists:'∃',lambda:'λ',equiv:'≡'};
+function proofsPage(name,target){
+  if(!Object.hasOwn(sources,name)) name='The_Missing_Thirteenth';
+  main.innerHTML=heading('','The proofs.',`${count} named results in ${Object.keys(sources).length} Isabelle/HOL theories.`)+
+    `<div class="tags"><a href="#proofs/The_Missing_Thirteenth/twelve_thousand_fold">12,000× gap</a>
+    <a href="#proofs/Foil_Paradox/strict_album_advantage">Every budget ≥ 2</a>
+    <a href="#proofs/Foil_Paradox/jackpot_upper_bound">Optimality</a>
+    <a href="#proofs/Open_Case/one_winning_ticket">Last slot</a>
+    <a href="#proofs/Balanced_Cases/guaranteed_secret_penalty">Guaranteed secret</a>
+    <a href="#proofs/Linked_Cases/any_rational_rate">Any success rate</a>
+    <a href="#proofs/Pairwise_Trap/triple_loss_law">Pair audits</a></div>
+    <h2>${proofTitles[name]}</h2>
+    <section class="proof"><div class="row">
+    <select id="file" aria-label="Theory file">${Object.keys(sources).map(n=>`<option value="${n}" ${n===name?'selected':''}>${n}.thy</option>`).join('')}</select>
+    <button id="raw" class="smallbtn">Show raw source</button></div><pre tabindex="0" id="code" aria-label="Theory source"></pre></section>`;
+  $('file').onchange=()=>{location.hash='proofs/'+$('file').value;};
+  let raw=false;
+  function renderCode(){
+    const pre=$('code');pre.replaceChildren();
+    const text=raw?sources[name]:sources[name].replace(/\\<(\w+)>/g,(s,k)=>symbols[k]||s);
+    let marked,comment=false;
+    for(const line of text.split('\n')){
+      const node=document.createElement('span');
+      node.textContent=line||' ';
+      if(/^\s*(?:text |\\<open>|\(\*)/.test(line)) comment=true;
+      if(comment)node.className='comment';
+      if(/›|\\<close>|\*\)/.test(line))comment=false;
+      if(target&&line.match(/^(?:lemma|theorem|corollary) (\w+)/)?.[1]===target){
+        node.className='focus';marked=node;
+      }
+      pre.append(node);
+    }
+    if(marked)pre.scrollTop=marked.offsetTop-pre.offsetTop-45;
+    $('raw').textContent=raw?'Show readable symbols':'Show raw source';
+  }
+  $('raw').onclick=()=>{raw=!raw;renderCode();};renderCode();
+}
+function route(){
+  closeNotes();
+  const [page,name,target]=(location.hash.slice(1)||'foil').split('/');
+  const pages={foil:foilPage,last:lastPage,audit:auditPage,proofs:proofsPage};
+  const key=Object.hasOwn(pages,page)?page:'foil';
+  document.querySelectorAll('nav a').forEach(a=>{
+    if(a.hash==='#'+key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  });
+  pages[key](name,target);
+  main.focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+// Keyboard controls keep the presentation moving without a mouse.
+window.addEventListener('keydown',e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey||e.repeat||$('notes').open||!main.querySelector('.foil'))return;
+  const key=e.key.toLowerCase();
+  if(!pick && ['a','b','t','='].includes(key)) vote(key==='a'?'A':key==='b'?'B':'tie');
+  else if(!pick && key==='r') vote('none');
+  else if(pick && key==='escape') $('reset').click();
+  else if(pick && ['arrowright','arrowleft'].includes(key)){
+    e.preventDefault();goal=(goal+(key==='arrowright'?1:2))%3;results();
+  }
+});
+window.addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>

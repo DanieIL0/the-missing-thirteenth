@@ -1,0 +1,65 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\definecolor{ink}{HTML}{201E31}
+\definecolor{violet}{HTML}{5936B1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\newcommand{\parthead}[1]{\par\medskip{\large\bfseries\color{violet}#1}\par}
+\newcommand{\topic}[2]{\noindent{\small\ttfamily\color{violet}THE MISSING THIRTEENTH \quad / \quad #1}\par
+{\LARGE\bfseries #2}\par\medskip}
+\begin{document}
+\color{ink}
+\topic{METHODS 01}{One foil or a whole case?}
+Every case contains one of each of $n$ characters. Each comes in a plain and a foil finish. The buyer wants both finishes of every character. There are no trades or returns. We fix the number of purchases and assume cases cost the same.
+
+\parthead{A shared experiment}
+Let $D$ be a finite set of $n$ characters and $h\in D$. Draw $k$ tickets independently and uniformly from $D$. The sample space is the set of ordered lists of length $k$ with entries in $D$. Its size is $n^k$. Treat a ticket as a factory instruction. If ticket $t$ arrives, the two factories assign foil finishes according to
+\[
+ F_A(t,d)=[t=d],\qquad F_B(t,d)=[t=h].
+\]
+For every fixed character $d$, exactly one ticket makes it foil under either rule. Each factory therefore has the same expected number of foils per case, namely one. Factory B concentrates them on a single ticket.
+
+\parthead{Proof by inclusion}
+Let $C_F$ consist of histories in which, for every $d$, both truth values of $F(t,d)$ have occurred. For any history in $C_A$, character $h$ has appeared in both finishes. Thus $h$ and a ticket different from $h$ have both occurred. This is sufficient for B, so $C_A\subseteq C_B$.
+
+For $n\geq3$ and $k\geq2$, choose distinct $h,a,b$. The history $h,a,\ldots,a$ completes B but never gives A a foil $b$. The inclusion is strict. More generally, any factory where one character is foil only on ticket $h$ must also see both ticket types to complete. This gives the sharp bound proved in \texttt{jackpot\_upper\_bound}.
+
+\parthead{Exact comparison}
+For $n\geq2$ and $k=n$, A must draw a permutation. For B the losing events of drawing only $h$ or avoiding $h$ are disjoint when $k>0$. Thus
+\[
+  \Pr(C_A)=\frac{n!}{n^n},\qquad
+  \Pr(C_B)=1-\frac{(n-1)^n+1}{n^n}.
+\]
+At $n=12$, the counts are $479{,}001{,}600$ and $5{,}777{,}672{,}071{,}534$ out of $8{,}916{,}100{,}448{,}256$. Isabelle checks the strict comparison using natural numbers. Percentages in the demo are rounded.
+
+\parthead{Change the target}
+For a favourite foil, each case succeeds with probability $1/n$ under both rules. The chance of finding it by case $k$ is $1-(1-1/n)^k$. For any foil, A succeeds immediately while B retains the same probability as for one favourite. Thus the best choice depends on the goal even when prices, collection size and ticket odds stay fixed.
+
+The first proof to read is \texttt{album\_inclusion} in \texttt{Foil\_Paradox.thy}. For the numerical claim, follow \texttt{single\_count} and \texttt{jackpot\_count} to the inequality \texttt{twelve\_thousand\_fold} in the top theory.
+
+\newpage
+\topic{METHODS 02}{Omissions, dependence and observation}
+These experiments have different targets from the foil comparison. Suppose a case contains all but one design from a finite catalogue $D$. Call the omitted design the gap. The thirteenth design in the main example is a secret that can replace an ordinary figure.
+
+\parthead{Independent cases}
+A uniform ticket from a finite nonempty set $T$ determines a gap. Write $w_d$ for the number of tickets omitting design $d$ and $W=\sum_d w_d$. The union of the cases misses $d$ exactly when every gap equals $d$. For $k>0$ these failures are disjoint, giving
+\[
+  \Pr(\mathrm{incomplete})=\frac{\sum_{d\in D}w_d^k}{W^k}
+  \ \geq\ |D|^{1-k}.
+\]
+The proof first establishes $kx a^{k-1}\leq x^k+(k-1)a^k$ by induction for natural numbers and $k>0$. Rescaling each weight by $|D|$ makes the comparison mean $W$ integral. Summing and cancelling gives the bound. Equal weights attain it. The empty history is handled separately because it belongs to every gap event.
+
+\parthead{Linked cases}
+Here $n$ counts all designs. With $n>1$, $m>0$ and $0\leq r\leq m$, choose a uniform pair $(i,j)$ in the $n$ by $m$ grid indexed from zero. Omit $i$ first. For $j<r$ omit its cyclic successor next, otherwise omit $i$ again. Both individual gaps are uniform, and exactly $nr$ seeds complete the collection. This realises any rational rate $r/m$.
+
+For odd $n>1$, choose $i,j$ uniformly and independently modulo $n$. The triple of gaps is $(i,i+j,i+2j+c)$ modulo $n$. Every pair recovers the seed because doubling is invertible modulo an odd number. All three agree precisely when $j=0$ and $c=0$ for $0\leq c<n$. At $n=13$ the two offsets 0 and 1 yield 13 and zero failures out of 169 seeds, respectively.
+
+\parthead{Conditional odds}
+For $n$ ordinary slots and one replacement in one case out of $q+1$, assign $qn$ tickets to no replacement and one to each possible replacement slot. Observing $s<n$ distinct plain pulls eliminates $s$ tickets. An unseen slot has conditional secret probability $1/(qn+n-s)$. Once a secret is observed, no other slot in that case can hold one. At $n=12$, $q=11$ and $s=11$, the chance is $1/133$.
+
+These are finite mathematical models. No observational dataset, performance tuning or claims about real manufacturers enter any proof.
+\end{document}

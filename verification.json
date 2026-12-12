@@ -1,0 +1,58 @@
+{
+  "project": "The Missing Thirteenth",
+  "checked_on": "2026-12-12",
+  "requested": {
+    "language": "Isabelle/HOL",
+    "focus": "Surprising collectible figures results, commented proofs and an interview demonstration"
+  },
+  "executed": {
+    "checker": "Isabelle2023 HOL on Windows via Poly/ML 5.9.1 Testing and Thy_Info.use_thy",
+    "entry": "The_Missing_Thirteenth",
+    "threads": 1,
+    "parallel_proofs": 0,
+    "quick_and_dirty": false,
+    "skip_proofs": false,
+    "root_session_build_run": false,
+    "theory_loader_pass": true,
+    "theories": 8,
+    "named_declarations": {
+      "lemma": 56,
+      "theorem": 34,
+      "corollary": 1
+    },
+    "static_project_facts": 130,
+    "oracle_dependencies": 0,
+    "audit": "Global_Theory.dest_thms false [Main], Thm.transfer, Thm_Deps.all_oracles",
+    "secondary_checks": [
+      "Exact dynamic programming for 12 cases",
+      "Small exhaustive checks for 2 to 5 characters",
+      "All pairs of omissions for 169 seeds per offset",
+      "Conditional counts for 0 to 11 known regular reveals",
+      "Chrome desktop and mobile viewport checks via loopback",
+      "PDF layout inspection"
+    ]
+  },
+  "examples": {
+    "histories": 8916100448256,
+    "guaranteed": 479001600,
+    "jackpot": 5777672071534,
+    "ratio": "262621457797/21772800",
+    "triple_failures": [
+      13,
+      0
+    ],
+    "triple_seeds": 169,
+    "last_box": "1/133"
+  },
+  "scope": "Fictional finite models. No measured manufacturer or consumer data. The proof checker covers the theory sources. The HTML and independent checks are separate.",
+  "sha256_lf": {
+    "Balanced_Cases.thy": "d19e4d8ce67de78c6e9474a71ad99b32079f139de878347fd21d44297479cfaa",
+    "Case_Model.thy": "1ca0a874d842987f42f889fc4cdd90fca133c1d303e97bb5cfce54845c9a9ff9",
+    "Foil_Paradox.thy": "470cc14071b7134ad4320d00c15e4487a476f8ca0a17f4d0e550850f0a81f4a2",
+    "Linked_Cases.thy": "d6434919de39c5cd0a55c7c256479f605ae45feb08a65a59e8a82122ff9b975c",
+    "Open_Case.thy": "4cbc6611cca42cfc3ecc2552cbe1107ea0eeaad284ed914f1a4908e6a968935b",
+    "Pairwise_Trap.thy": "25c24348b2ac64f907f8d71819413be0315ecc525e9fe595327cec5809bfe760",
+    "The_Missing_Thirteenth.thy": "4147c521e3b00e5feca1931b5d2ea55f3a450f4407282da3da06336b5a98f73f",
+    "Ticket_Factory.thy": "e2b2166f7994913bbb19dfb12c36d82efaffc7cce7a057f256f7598c61b97c56"
+  }
+}
